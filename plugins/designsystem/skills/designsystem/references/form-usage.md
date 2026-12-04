@@ -58,12 +58,18 @@ pakker fra v0.41.2 til v0.43.5 og i v0.47.0; de ble rettet i v0.47.1.
 
 ## Programmatisk Select-verdi
 
-Når `fhi-select.value` endres programmatisk etter initialisering, kan den
-synlige verdien endres uten at FormData oppdateres. For eksempel kan feltet
-vise `b` mens skjemaet fortsatt sender `a`. Dette er bekreftet i v0.43.5.
-Kontroller innsendt verdi i slike forløp; native form-assosiering alene er
-ikke en garanti for synkronisering. Se [Select](components/fhi-select.md)
+Fra v0.50.0 oppdaterer en programmatisk endring av `fhi-select.value` også
+FormData. I v0.49.0 og eldre kan den synlige verdien endres uten at FormData
+oppdateres. For eksempel kan feltet vise `b` mens skjemaet fortsatt sender
+`a`. Dette er bekreftet i v0.43.5 og v0.47.1–v0.49.0. Kontroller innsendt
+verdi i slike forløp i disse versjonene. Se [Select](components/fhi-select.md)
 for forskjellen mellom feltets `value` og endringer på alternativene.
+
+## Feilstatus
+
+Fra v0.47.3 setter `status="error"` `aria-invalid="true"` på det indre feltet i
+`fhi-text-input`, `fhi-text-area`, `fhi-date-input`, `fhi-select`,
+`fhi-checkbox` og `fhi-radio`. I eldre versjoner er feilstatusen bare visuell.
 
 ## Disabled
 

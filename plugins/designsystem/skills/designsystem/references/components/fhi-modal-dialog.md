@@ -26,9 +26,15 @@ import '@folkehelseinstituttet/designsystem/fhi-modal-dialog';
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
 | `open` | `open` | `boolean` | `false` | Synlighet |
-| `heading` | `heading` | `string` | `''` | **Påkrevd.** Dialogtittel. |
-| `closeButtonLabel` | `close-button-label` | `string` | `''` | **Påkrevd.** Tilgjengelig label for X-knappen. |
+| `heading` | `heading` | `string` | `undefined` | **Påkrevd.** Dialogtittel. |
+| `closeButtonLabel` | `close-button-label` | `string` | `undefined` | **Påkrevd.** Tilgjengelig label for X-knappen. |
 | `size` | `size` | `'small' \| 'medium'` | `'medium'` | Maks bredde: `small` = 28rem, `medium` = 40rem |
+
+Mangler en av de påkrevde ved første rendering, eller tømmes
+`close-button-label` senere, kaster komponenten `TypeError` i
+oppdateringssyklusen. Feilen vises i konsollen; dialogen rendres og kan
+fortsatt åpnes. Fra v0.50.0 gjelder det også når `heading` tømmes senere.
+I v0.49.0 og eldre er defaulten `''` for begge.
 
 ## Egendefinert bredde (fra v0.42.2)
 

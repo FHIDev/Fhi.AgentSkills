@@ -2,17 +2,17 @@
 name: designsystem
 description: Ekspert på FHI Designsystem (@folkehelseinstituttet/designsystem, designsystem.fhi.no). Bruk ved installasjon eller oppsett av designsystemet, bruk av FHI-komponenter (fhi-button, fhi-text-input, fhi-checkbox, etc.), bruk av FHI design tokens (farger, typografi, spacing), ikoner, rammeverk-integrasjon (React, Angular, Blazor), eller spørsmål om komponenter brukeren har sett i designsystemets Storybook. Gjelder også når brukeren sier «FHI-komponent» eller bygger skjema/UI i en FHI-app uten å nevne designsystemet eksplisitt.
 ---
-<!-- Basert på @folkehelseinstituttet/designsystem v0.47.1 -->
+<!-- Basert på @folkehelseinstituttet/designsystem v0.52.2 -->
 
 # FHI Designsystem — Brukerveiledning
 
 Bruk FHI Designsystem i egne prosjekter. Designsystemet er basert på standard web components og fungerer i alle rammeverk.
 
-> **Pakke:** `@folkehelseinstituttet/designsystem` (v0.47.1 — latest)
+> **Pakke:** `@folkehelseinstituttet/designsystem` (v0.52.2 — latest)
 > **Dokumentasjon:** https://designsystem.fhi.no/
 > **GitHub:** https://github.com/FHIDev/Fhi.Designsystem
 > **Figma:** https://www.figma.com/design/VgQG6XeEbFOmHIrxyAOACR/FHI-Designsystem
-> **Verifisert mot:** `@folkehelseinstituttet/designsystem@0.47.1` (2026-10-31)
+> **Verifisert mot:** `@folkehelseinstituttet/designsystem@0.52.2` (2026-12-04)
 > **Støttepolicy:** Latest + 9 tidligere minor (totalt 10 minor). Se [`versions/INDEX.md`](versions/INDEX.md) for støttede versjoner.
 >
 > **Versjonsbehandling:**
@@ -104,9 +104,10 @@ For React, Angular eller Blazor, se [Rammeverk-oppsett](references/framework-set
 | Visuell | [`fhi-modal-dialog`](references/components/fhi-modal-dialog.md) | Modal dialog |
 | Visning | [`fhi-segmented-control`](references/components/fhi-segmented-control.md) | Ett valg som filtrerer eller bytter visning; ikke skjemafelt — fra v0.47.0 |
 | Visning | [`fhi-segmented-control-item`](references/components/fhi-segmented-control.md) | Alternativ i `fhi-segmented-control` |
+| Visning | [`fhi-chip`](references/components/fhi-chip.md) | Valgt verdi som kan klikkes for å fjernes, f.eks. aktive filtre — fra v0.48.0 |
 | Data | [`fhi-data-table`](references/components/fhi-data-table.md) | Tabell-container (caption, striped) — fra v0.37.0 |
 | Data | [`fhi-data-table-row`](references/components/fhi-data-table.md) | Tabellrad (`variant` header/body) |
-| Data | [`fhi-data-table-cell`](references/components/fhi-data-table.md) | Tabellcelle |
+| Data | [`fhi-data-table-cell`](references/components/fhi-data-table.md) | Tabellcelle (`column-span` fra v0.49.0) |
 | Typografi | [`fhi-display`](references/components/typography.md) | Display-tekst (stor, fremtredende) |
 | Typografi | [`fhi-title`](references/components/typography.md) | Tittel-tekst |
 | Typografi | [`fhi-headline`](references/components/typography.md) | Overskrift (h1-h6) |
@@ -120,7 +121,7 @@ For React, Angular eller Blazor, se [Rammeverk-oppsett](references/framework-set
 
 | Dokument | Innhold |
 |----------|---------|
-| [Rammeverk-oppsett](references/framework-setup.md) | React, Angular, Blazor |
+| [Rammeverk-oppsett](references/framework-setup.md) | React, Angular (også Angular-wrappere fra v0.50.0), Blazor |
 | [Form-bruk](references/form-usage.md) | FormData, reset, submit |
 | [Design tokens](references/design-tokens.md) | Farger, typografi, spacing, border, motion |
 | [Versjonsindeks](versions/INDEX.md) | Støttede versjoner og nøkkelavvik vs latest |

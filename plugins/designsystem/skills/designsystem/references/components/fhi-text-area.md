@@ -12,7 +12,7 @@ import '@folkehelseinstituttet/designsystem/fhi-text-area';
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
 | `label` | `label` | `string \| undefined` | `undefined` | Synlig label; sett den for tilgjengelighet |
-| `name` | `name` | `string \| undefined` | `undefined` | Nøkkel i FormData |
+| `name` | `name` | `string` | `''` | Nøkkel i FormData |
 | `value` | `value` | `string` | `''` | Feltets verdi |
 | `placeholder` | `placeholder` | `string \| undefined` | `undefined` | Hint når feltet er tomt; erstatter ikke label |
 | `helpText` | `help-text` | `string \| undefined` | `undefined` | Hjelpetekst over feltet |

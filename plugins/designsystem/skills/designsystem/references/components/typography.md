@@ -43,6 +43,9 @@ komponenten ingen inline-style, så vanlig CSS fungerer som fallback
 I v0.39.0–v0.40.6 var property-defaulten strengen `'currentcolor'` som alltid ble satt
 som inline-style.
 
+For `fhi-label` fra v0.52.2 vinner en ekstern CSS-regel som setter `color` på
+elementet, også når `color`-attributtet er satt. Til og med v0.52.1 vinner attributtet.
+
 **`strong` / `emphasized` (kun `fhi-body`, fra v0.46.0):** Slotten pakkes inn i `<strong>`
 og/eller `<em>` i shadow DOM; de kan kombineres. `strong` gir `--fhi-font-weight-bold` (600).
 `emphasized` gir kursiv via Roboto Flex' `slnt`-akse (`font-variation-settings: 'slnt' -8`,

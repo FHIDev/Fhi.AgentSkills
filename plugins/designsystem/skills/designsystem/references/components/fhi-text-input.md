@@ -21,7 +21,7 @@ import '@folkehelseinstituttet/designsystem/fhi-text-input';
 |----------|-----------|------|---------|-------------|
 | `label` | `label` | `string \| undefined` | `undefined` | Label over feltet (anbefalt for tilgjengelighet) |
 | `value` | `value` | `string` | `''` | Feltets verdi |
-| `name` | `name` | `string \| undefined` | `undefined` | Form-nøkkel for FormData |
+| `name` | `name` | `string` | `''` | Form-nøkkel for FormData |
 | `placeholder` | `placeholder` | `string \| undefined` | `undefined` | Plassholdertekst |
 | `message` | `message` | `string \| undefined` | `undefined` | Melding under feltet (f.eks. feilmelding) |
 | `helpText` | `help-text` | `string \| undefined` | `undefined` | Hjelpetekst mellom label og felt |
@@ -47,7 +47,7 @@ import '@folkehelseinstituttet/designsystem/fhi-text-input';
 
 **Begrensninger og runtime-atferd:**
 
-- Slottene aksepterer **kun FHI-ikoner** (`fhi-icon-*`). Komponenten sjekker første assigned node i slotten og krever en tag som starter med `fhi-icon`. Ugyldig innhold gir `console.error` ved runtime — det er **ikke** en manifest-deklarert kontrakt (`custom-elements.json`/`web-types.json` viser ikke disse slotene i v0.35.0).
+- Slottene aksepterer **kun FHI-ikoner** (`fhi-icon-*`). Komponenten sjekker første assigned node i slotten og krever en tag som starter med `fhi-icon`. Ugyldig innhold gir `console.error` ved runtime. Slottene er deklarert i `custom-elements.json`/`web-types.json` fra v0.50.0; i eldre versjoner mangler de der (bekreftet i v0.35.0 og v0.49.0).
 - Ikonet får automatisk `size="1.5rem"` satt som attributt; egne `size`-verdier overstyres.
 - Input får `padding-{left|right}: var(--fhi-spacing-500)` for å gi plass til ikonet.
 - Slottene er **visuelle, ikke interaktive**: slot-elementene har `pointer-events: none`. Ikon kan ikke være en klikkbar handling i denne implementasjonen.

@@ -1,10 +1,10 @@
 {
   "package": "@folkehelseinstituttet/designsystem",
-  "version": "0.47.1",
-  "gitTag": "v0.47.1",
-  "tarballUrl": "https://registry.npmjs.org/@folkehelseinstituttet/designsystem/-/designsystem-0.47.1.tgz",
-  "distIntegrity": "sha512-Dxutnf/elWNm4K7gPDfwLi+kdiOm16+tER8oKJPsIToRwReLD2VE0UNSzIUyabry63w6pz7rl+8vwGbAG/5fvQ==",
-  "verifiedDate": "2026-10-31",
+  "version": "0.52.2",
+  "gitTag": "v0.52.2",
+  "tarballUrl": "https://registry.npmjs.org/@folkehelseinstituttet/designsystem/-/designsystem-0.52.2.tgz",
+  "distIntegrity": "sha512-o6dlzD19meYkPNKtvCA1KdRkIFYRRkX3eb0MHpvj3Gf1tFtE/ySIWdWe1daCx6/9Ap6baSs17QnXJH9QPsO53g==",
+  "verifiedDate": "2026-12-04",
   "archivedArtifacts": [
     "package.json",
     "custom-elements.json",

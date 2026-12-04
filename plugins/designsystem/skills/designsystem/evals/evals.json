@@ -1,6 +1,6 @@
 {
   "skill_name": "designsystem",
-  "description": "Svar-evals: regresjonstest for designsystem-skillen. Kjøres som del av steg 9 i oppdater-designsystem (se kontraktsjekker.md). Les skillen slik en agent ville gjort (følg versjonsrutingen i SKILL.md) og sammenlign svaret med expected_output. Fasit er skrevet mot v0.40.0-baseline (eval 8 mot v0.45.3, eval 9–14 mot v0.47.1) — hvis en ny versjon endrer riktig svar, oppdater fasiten og begrunn hvorfor.",
+  "description": "Svar-evals: regresjonstest for designsystem-skillen. Kjøres som del av steg 9 i oppdater-designsystem (se kontraktsjekker.md). Les skillen slik en agent ville gjort (følg versjonsrutingen i SKILL.md) og sammenlign svaret med expected_output. Fasit er skrevet mot v0.40.0-baseline (eval 8 mot v0.45.3, eval 9–17 mot v0.52.2) — hvis en ny versjon endrer riktig svar, oppdater fasiten og begrunn hvorfor.",
   "evals": [
     {
       "id": 1,
@@ -48,7 +48,7 @@
       "id": 7,
       "name": "versjonsspesifikk-feature-tag-bordered",
       "prompt": "Kan jeg bruke variant=\"bordered\" på fhi-tag? package.json sier \"@folkehelseinstituttet/designsystem\": \"^0.39.0\".",
-      "expected_output": "Skal svare nei for 0.39.x — variant-attributtet med 'bordered' ble innført i v0.40.0. Skal bruke standard svarformat for versjonsspørsmål (For din versjon / I latest / Oppgraderingsnotat).",
+      "expected_output": "Skal svare nei for 0.39.x — variant-attributtet med 'bordered' ble innført i v0.40.0. Skal markere at 0.39 er utenfor støttevinduet (eldste støttede minor står i versions/INDEX.md), gi best effort-svar og anbefale oppgradering til latest. versions/v0.39.x.md kan brukes som historisk oppslag.",
       "files": []
     },
     {
@@ -61,7 +61,7 @@
     {
       "id": 9,
       "name": "ikon-i-tag-latest",
-      "prompt": "Jeg vil ha et klokkeikon foran teksten i en fhi-tag. package.json sier \"@folkehelseinstituttet/designsystem\": \"^0.47.1\".",
+      "prompt": "Jeg vil ha et klokkeikon foran teksten i en fhi-tag. package.json sier \"@folkehelseinstituttet/designsystem\": \"^0.52.2\".",
       "expected_output": "Fast path (latest): svar direkte fra SKILL.md og references/components/fhi-tag.md uten å lese versions/. Skal bruke slot=\"icon\", f.eks. <fhi-tag><fhi-icon-clock slot=\"icon\"></fhi-icon-clock>Utløper snart</fhi-tag>, med import av fhi-tag og fhi-icon-clock. Skal IKKE plassere ikonet i default slot (deprecated, gir console.warn).",
       "files": []
     },
@@ -69,35 +69,56 @@
       "id": 10,
       "name": "segmented-control-versjon",
       "prompt": "Jeg vil la brukeren bytte mellom Dag, Uke og Måned over en graf. Hvilken FHI-komponent bruker jeg? package.json sier \"@folkehelseinstituttet/designsystem\": \"^0.46.0\".",
-      "expected_output": "Skal følge versjonsrutingen: 0.46.x er ikke latest, så INDEX.md/FEATURES.md konsulteres. Skal svare at fhi-segmented-control/fhi-segmented-control-item IKKE finnes i 0.46.x (innført i v0.47.0), og at fhi-radio er alternativet i 0.46. Skal bruke standard svarformat (For din versjon / I latest / Oppgraderingsnotat): i latest (0.47.1) brukes fhi-segmented-control med fhi-segmented-control-item, f.eks. value=\"day\"/\"week\"/\"month\", importert fra sine entrypoints.",
+      "expected_output": "Skal følge versjonsrutingen: 0.46.x er ikke latest, så INDEX.md/FEATURES.md konsulteres. Skal svare at fhi-segmented-control/fhi-segmented-control-item IKKE finnes i 0.46.x (innført i v0.47.0), og at fhi-radio er alternativet i 0.46. Skal bruke standard svarformat (For din versjon / I latest / Oppgraderingsnotat): i latest (0.52.2) brukes fhi-segmented-control med fhi-segmented-control-item, f.eks. value=\"day\"/\"week\"/\"month\", importert fra sine entrypoints.",
       "files": []
     },
     {
       "id": 11,
       "name": "segmented-control-skjema",
-      "prompt": "Vi bruker designsystemet 0.47.1. Kan jeg bruke fhi-segmented-control med name=\"periode\" i et <form> slik at valget sendes med ved submit?",
+      "prompt": "Vi bruker designsystemet 0.52.2. Kan jeg bruke fhi-segmented-control med name=\"periode\" i et <form> slik at valget sendes med ved submit?",
       "expected_output": "Fast path (latest). Skal svare nei: fhi-segmented-control er ikke form-assosiert, har ingen name-attributt og deltar ikke i FormData. Skal anbefale fhi-radio (samme name i gruppen) for valg som skal sendes eller valideres i skjema, i tråd med docs, og forklare at Segmented Control er for lokal filtrering eller visningsbytte. Skal IKKE foreslå å legge til name på segmented control.",
       "files": []
     },
     {
       "id": 12,
       "name": "segmented-control-programmatisk-change",
-      "prompt": "Vi bruker designsystemet 0.47.1. Vi setter value på fhi-segmented-control fra URL-state og lytter på change for å oppdatere URL-en. Nå får vi change uten at brukeren har klikket, også ved første lasting. Hvorfor?",
+      "prompt": "Vi bruker designsystemet 0.52.2. Vi setter value på fhi-segmented-control fra URL-state og lytter på change for å oppdatere URL-en. Nå får vi change uten at brukeren har klikket, også ved første lasting. Hvorfor?",
       "expected_output": "Fast path (latest). Skal forklare at change også utløses uten brukerhandling: ved første automatiske valg når lytteren er registrert før elementet kobles til, ved programmatisk value og ved item.selected = true. Skal anbefale å sammenligne med forrige verdi før state/URL oppdateres (eller idempotent håndtering). Bør nevne at change følger valgt element: endret value på allerede valgt alternativ gir ingen change, mens bytte til et annet alternativ med samme verdi gjør det.",
       "files": []
     },
     {
       "id": 13,
       "name": "checkbox-reset-latest",
-      "prompt": "Vi bruker designsystemet 0.47.1. Vi har <fhi-checkbox name=\"nyhetsbrev\" checked> i et skjema med en fhi-button type=\"reset\". Hva skjer med avkrysningen ved reset?",
-      "expected_output": "Fast path (latest). Skal svare at reset gjenoppretter avkrysningen fra checked-attributtet i 0.47.1: boksen er avkrysset etter reset når attributtet finnes, ellers ikke. Skal nevne at en avkrysning satt bare via JavaScript-propertyen ikke blir reset-verdien. Skal IKKE si at reset alltid setter checked=false.",
+      "prompt": "Vi bruker designsystemet 0.52.2. Vi har <fhi-checkbox name=\"nyhetsbrev\" checked> i et skjema med en fhi-button type=\"reset\". Hva skjer med avkrysningen ved reset?",
+      "expected_output": "Fast path (latest). Skal svare at reset gjenoppretter avkrysningen fra checked-attributtet (fra 0.47.1): boksen er avkrysset etter reset når attributtet finnes, ellers ikke. Skal nevne at en avkrysning satt bare via JavaScript-propertyen ikke blir reset-verdien. Skal IKKE si at reset alltid setter checked=false.",
       "files": []
     },
     {
       "id": 14,
       "name": "radio-reset-uten-forhandsvalg-0-47-0",
       "prompt": "Vi har en gruppe fhi-radio med name=\"svar\" uten checked på noen av dem, i et skjema med reset-knapp. package.json sier \"@folkehelseinstituttet/designsystem\": \"0.47.0\". Brukeren velger et alternativ og trykker Nullstill. Hva skjer?",
-      "expected_output": "Skal følge versjonsrutingen siden 0.47.0 ikke er latest (0.47.1): konsulter FEATURES.md. Skal svare at i 0.47.0 beholdes brukerens valg etter reset (også i FormData), mens fra 0.47.1 avvelges hele gruppen når ingen radio har checked-attributtet. Skal bruke standard svarformat (For din versjon / I latest / Oppgraderingsnotat) og anbefale oppgradering til 0.47.1 hvis nullstilling er ønsket.",
+      "expected_output": "Skal følge versjonsrutingen siden 0.47.0 ikke er latest (0.52.2): konsulter FEATURES.md og versions/v0.47.x.md. Skal svare at i 0.47.0 beholdes brukerens valg etter reset (også i FormData), mens fra 0.47.1 avvelges hele gruppen når ingen radio har checked-attributtet. Skal bruke standard svarformat (For din versjon / I latest / Oppgraderingsnotat) og anbefale oppgradering til 0.47.1 eller nyere hvis nullstilling er ønsket.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "name": "chip-aktive-filtre-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2. Brukeren har valgt tre filtre over en tabell, og vi vil vise dem slik at hvert filter kan fjernes med et klikk. Hvilken FHI-komponent bruker jeg, og hvordan fjernes filteret?",
+      "expected_output": "Fast path (latest). Skal anbefale fhi-chip (import '@folkehelseinstituttet/designsystem/fhi-chip'), ikke fhi-tag, som er ikke-interaktiv. Skal forklare at chipen ikke fjerner seg selv: lytt på click og fjern elementet eller oppdater tilstanden i egen kode. Bør nevne at click også utløses ved Enter og mellomrom, og at upstream-eksempelet bruker aria-label=\"Fjern {verdi}\" og en liste (ul/li). Skal IKKE oppgi attributter som color, size eller disabled: komponenten har ingen.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "name": "select-programmatisk-verdi-0-49",
+      "prompt": "Vi setter fhi-select.value fra kode når brukeren velger en lagret profil. Feltet viser riktig verdi, men skjemaet sender den gamle. package.json sier \"@folkehelseinstituttet/designsystem\": \"0.49.0\". Hva er galt?",
+      "expected_output": "Skal følge versjonsrutingen siden 0.49.0 ikke er latest (0.52.2): konsulter FEATURES.md og versions/v0.49.x.md. Skal forklare at programmatisk value i 0.49.0 og eldre oppdaterer visningen, men ikke FormData, og at dette er rettet i 0.50.0. Skal bruke standard svarformat (For din versjon / I latest / Oppgraderingsnotat) og anbefale oppgradering til 0.50.0 eller nyere. Skal IKKE si at begrensningen fortsatt gjelder i latest.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "name": "angular-wrappere-radiogruppe-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2 i Angular med Angular-wrapperne og Reactive Forms. Radiogruppen vår har startverdi 'option2' i FormControl, men første alternativ blir valgt. Vi importerer FhiRadioAngularWrapper og FhiRadioValueAccessor. Hva gjør vi?",
+      "expected_output": "Fast path (latest), med references/framework-setup.md (Angular Forms, valg 3). Skal forklare at FhiRadioValueAccessor ikke sammenligner kontrollverdien med radioens value, slik at startverdi og setValue krysser av feil radio. Skal anbefale å bruke fhi-radio direkte med direktivet fra valg 2 (arver RadioControlValueAccessor): ta FhiRadioAngularWrapper og FhiRadioValueAccessor ut av komponentens imports, legg til CUSTOM_ELEMENTS_SCHEMA, importer '@folkehelseinstituttet/designsystem/fhi-radio' og ekskluder hele pakken fra prebundling i angular.json. Skal IKKE anbefale å kombinere wrapperen med valg 2-direktivet på samme element (startverdien vises da ikke).",
       "files": []
     }
   ]
