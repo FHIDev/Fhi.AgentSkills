@@ -34,9 +34,12 @@ npm ls @folkehelseinstituttet/designsystem
 
 ### Eksisterende app — versjon oppgitt
 
-0. **Fast path:** Hvis versjonen matcher latest (Latest-raden i INDEX.md /
-   `<!-- Basert på ... -->` i SKILL.md) → bruk SKILL.md uten delta, med mindre
-   spørsmålet gjelder migrering, eldre versjoner eller støttepolicy.
+0. **Fast path:** Hvis versjonen er lik latest, også på patch (baseline-linjen
+   i INDEX.md / `<!-- Basert på ... -->` i SKILL.md) → bruk SKILL.md uten delta,
+   med mindre spørsmålet gjelder migrering, eldre versjoner eller støttepolicy.
+   En eldre patch i samme minor som latest er ikke fast path og har ingen
+   delta-fil: bruk referansefilene og les [`FEATURES.md`](FEATURES.md) for det
+   som er innført etter brukerens patch.
 1. Slå opp versjon i [`versions/INDEX.md`](INDEX.md)
 2. Les SKILL.md (latest) som baseline
 3. Les [`FEATURES.md`](FEATURES.md) og tilhørende delta-fil

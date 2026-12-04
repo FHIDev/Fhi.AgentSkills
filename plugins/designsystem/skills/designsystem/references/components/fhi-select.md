@@ -32,7 +32,7 @@ import '@folkehelseinstituttet/designsystem/fhi-select-item';
 |----------|-----------|------|---------|-------------|
 | `label` | `label` | `string` | `''` | Label over feltet. Uten label: sett `aria-label` eller `aria-labelledby` på `fhi-select` (f.eks. i tabeller eller når select er del av en setning) |
 | `name` | `name` | `string` | `''` | Form-nøkkel for FormData |
-| `value` | `value` | `string` | `''` | Valgt verdi. Ikke-tom verdi prioriteres foran barnas `selected` fra v0.43.2; se verdisemantikk og FormData-begrensning nedenfor |
+| `value` | `value` | `string` | `''` | Valgt verdi. Ikke-tom verdi prioriteres foran barnas `selected` fra v0.43.2; se verdisemantikk og FormData-begrensning før v0.50.0 nedenfor |
 | `helpText` | `help-text` | `string \| undefined` | `undefined` | Hjelpetekst mellom label og felt |
 | `message` | `message` | `string \| undefined` | `undefined` | Melding under feltet (f.eks. valideringsmelding) |
 | `status` | `status` | `'error' \| undefined` | `undefined` | Feilstatus — farger label, felt og melding rødt |
@@ -52,6 +52,11 @@ Det finnes **ikke** noe `placeholder`-attributt.
 |-------|-------------|
 | `input` | Utløses når valgt alternativ endres |
 | `change` | Utløses når valgt alternativ endres |
+
+Ved ett brukervalg får en lytter på `fhi-select` `input` to ganger, begge med
+den gamle verdien i `event.target.value`, og deretter `change` én gang med den
+nye. Les verdien i `change`. Bekreftet med tastetrykk i Chromium i v0.47.1 og
+v0.52.2.
 
 ### Slot
 
@@ -93,12 +98,13 @@ Er select-verdien tom, kan endringen derimot velge et nytt alternativ.
 
 ## Kjente begrensninger
 
-- **Programmatisk `value` og FormData (verifisert i v0.43.5):** Etter initialt
-  valg `a` kan `select.value = 'b'` vise `b`, mens `new FormData(form)` fortsatt
-  inneholder `a`. `value`-endringen alene oppdaterer ikke ElementInternals sin
-  skjemaverdi. Ikke anta at visning og FormData er synkronisert etter en slik
-  endring; kontroller verdien som faktisk sendes. Samme begrensning er bekreftet
-  i v0.41.2, v0.42.2 og v0.43.2.
+- **Programmatisk `value` og FormData (før v0.50.0):** Fra v0.50.0 oppdaterer
+  `select.value = 'b'` også skjemaverdien. I v0.49.0 og eldre kan
+  `select.value = 'b'` etter initialt valg `a` vise `b`, mens
+  `new FormData(form)` fortsatt inneholder `a`; `value`-endringen alene
+  oppdaterer der ikke ElementInternals sin skjemaverdi. Kontroller verdien som
+  faktisk sendes i disse versjonene. Begrensningen er bekreftet i v0.41.2,
+  v0.42.2, v0.43.2, v0.43.5 og v0.47.1–v0.49.0.
 - `letter-spacing` fra designet er ikke implementert ennå pga. manglende nettleserstøtte (fra docs).
 
 ## Eksempler

@@ -12,7 +12,7 @@ import '@folkehelseinstituttet/designsystem/fhi-date-input';
 |----------|-----------|------|---------|-------------|
 | `label` | `label` | `string \| undefined` | `undefined` | Label over feltet |
 | `value` | `value` | `string` | `''` | Dato i `YYYY-MM-DD`-format |
-| `name` | `name` | `string \| undefined` | `undefined` | Form-nøkkel |
+| `name` | `name` | `string \| undefined` | `''` | Form-nøkkel |
 | `min` | `min` | `string \| undefined` | `undefined` | Tidligste dato (`YYYY-MM-DD`) |
 | `max` | `max` | `string \| undefined` | `undefined` | Seneste dato (`YYYY-MM-DD`) |
 | `message` | `message` | `string \| undefined` | `undefined` | Melding under feltet |

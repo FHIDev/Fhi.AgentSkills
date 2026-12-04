@@ -51,7 +51,11 @@ import '@folkehelseinstituttet/designsystem/fhi-icon-trash';
 | `medium` | 1.5rem (24px) |
 | `large` | 2rem (32px) |
 | Tall (f.eks. `48`) | px-verdi |
-| String (f.eks. `'3rem'`) | Brukes direkte |
+| Streng som slutter på `px` eller `rem` (f.eks. `'3rem'`) | Brukes direkte |
+| Annen streng (f.eks. `'2em'`) | `console.warn` og fallback til 1.5rem |
+
+Fra v0.48.1 har den indre `<svg>`-en `aria-hidden="true"`, så ikonet er skjult
+for hjelpemidler.
 
 ---
 
@@ -116,8 +120,8 @@ Se [`fhi-text-input`](components/fhi-text-input.md) for runtime-validering og fa
 
 ## Tilgjengelige ikoner
 
-> Ikonlisten nedenfor er verifisert mot `@folkehelseinstituttet/designsystem@0.47.1`
-> (`file-text` lagt til i v0.38.0; ellers uendret fra v0.34.0).
+> Ikonlisten nedenfor er verifisert mot `@folkehelseinstituttet/designsystem@0.52.2`
+> (`file-text` lagt til i v0.38.0 og `home` i v0.51.0; ellers uendret fra v0.34.0).
 
 Alle importeres som `@folkehelseinstituttet/designsystem/fhi-icon-{navn}` og brukes som `<fhi-icon-{navn}>`.
 
@@ -137,6 +141,7 @@ Alle importeres som `@folkehelseinstituttet/designsystem/fhi-icon-{navn}` og bru
 `bell` `mail` `message` `phone` `printer`
 
 ### Objekter og figurer
-`calendar` `calendar-clock` `clock` `circle` `ellipsis` `ellipsis-vertical` `eye` `eye-off` `file` `file-text` `folder` `gear` `grid-9-dots` `history` `map-pin` `menu` `square` `user`
+`calendar` `calendar-clock` `clock` `circle` `ellipsis` `ellipsis-vertical` `eye` `eye-off` `file` `file-text` `folder` `gear` `grid-9-dots` `history` `home` `map-pin` `menu` `square` `user`
 
 > `file-text` ble lagt til i v0.38.0. I v0.35.0–v0.37.0 finnes kun `file`.
+> `home` ble lagt til i v0.51.0.

@@ -17,7 +17,8 @@ import '@folkehelseinstituttet/designsystem/fhi-data-table-cell';
 ## Viktig: ikke native HTML-tabell
 
 Komponentene bruker **ikke** native `<table>`/`<tr>`/`<td>`/`<th>`. De rendres med CSS
-`display: table` / `table-row` / `table-cell` og setter ARIA-roller for å bevare semantikk:
+grid (rader med subgrid) fra v0.49.0 — i eldre versjoner med `display: table` /
+`table-row` / `table-cell` — og setter ARIA-roller for å bevare semantikk:
 
 | Element | Rolle |
 |---------|-------|
@@ -51,6 +52,7 @@ Slot: `fhi-data-table-cell`-elementer.
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
 | `variant` | `variant` | `'header' \| 'body'` | `'body'` | Celletype. Styres normalt av forelderraden — sett sjelden manuelt |
+| `columnSpan` | `column-span` | `number \| undefined` | `undefined` | Antall kolonner cellen fyller (fra v0.49.0). Verdi over 1 setter også `aria-colspan` |
 
 Slot: vilkårlig innhold (tekst, `fhi-tag`, `fhi-checkbox`, osv.).
 
@@ -72,3 +74,20 @@ Slot: vilkårlig innhold (tekst, `fhi-tag`, `fhi-checkbox`, osv.).
 ```
 
 Cellene kan inneholde andre komponenter (krever egen import, f.eks. `fhi-tag`).
+
+En celle kan fylle flere kolonner, eller hele raden, med `column-span` (fra v0.49.0).
+Tabellens kolonnetall er den høyeste summen av cellenes `column-span` i en rad:
+
+```html
+<fhi-data-table caption="Priser">
+  <fhi-data-table-row variant="header">
+    <fhi-data-table-cell>Vare</fhi-data-table-cell>
+    <fhi-data-table-cell column-span="2">Pris</fhi-data-table-cell>
+  </fhi-data-table-row>
+  <fhi-data-table-row>
+    <fhi-data-table-cell>Rad 1</fhi-data-table-cell>
+    <fhi-data-table-cell>Uten mva.</fhi-data-table-cell>
+    <fhi-data-table-cell>Med mva.</fhi-data-table-cell>
+  </fhi-data-table-row>
+</fhi-data-table>
+```

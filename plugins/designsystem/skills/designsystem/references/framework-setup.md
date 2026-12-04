@@ -117,7 +117,14 @@ slik at `fhi-*`-komponentene rendres i nettleseren mens resten av appen beholder
 
 ## Angular
 
-### Oppsett
+To veier:
+
+- **Web components direkte:** virker i alle versjoner og er eneste vei i
+  v0.49.x og eldre. Se [Oppsett uten wrappere](#oppsett-uten-wrappere).
+- **Angular-wrappere (fra v0.50.0):** upstreams anbefaling for intellisense og
+  typestøtte. Se [Angular-wrappere](#angular-wrappere-fra-v0500).
+
+### Oppsett uten wrappere
 
 1. Legg til `CUSTOM_ELEMENTS_SCHEMA` i komponenten (eller i `NgModule` ved gammel
    modulstruktur):
@@ -159,6 +166,147 @@ slik at Angular-kompilatoren ikke feiler. Bieffekter å være klar over:
   via intellisense, men dette er ikke garantert.
 - Angulars støtte for custom elements er fortsatt under utvikling
   ([Angular issue 62484](https://github.com/angular/angular/issues/62484)).
+
+### Angular-wrappere (fra v0.50.0)
+
+Pakken inneholder Angular-wrappere under
+`@folkehelseinstituttet/designsystem/angular-wrappers`: én standalone-komponent
+per web component og ikon, med klassenavn `Fhi{Navn}AngularWrapper`
+(`FhiButtonAngularWrapper`, `FhiIconSearchAngularWrapper`) og samme selector
+som tag-navnet. Upstream anbefaler wrapperne for intellisense og typestøtte;
+de vedlikeholdes av FHI Statistikk-teamet. Upstream beskriver API-et som
+én-til-én med web componentene. Det gjelder attributter og events, så de delene
+av komponentreferansene gjelder også for wrapperne. Wrapperne har ikke
+komponentenes metoder, og noen inputs er påkrevde bare i wrapperen; se reglene
+under.
+
+Wrapperne publiseres som TypeScript-kilde og kompileres av prosjektets egen
+Angular-kompilator. Pakken deklarerer ikke `@angular/core`/`@angular/forms` som
+peerDependencies og oppgir ingen minste Angular-versjon; wrapperne bruker
+signal-API-ene `input()` og `output()`. Oppsettet og reglene under er bekreftet
+ved bygging og kjøring med Angular 22.3 (`@angular/build:application`) og v0.52.2.
+
+1. Ta wrapperne med i kompileringen: legg `paths`-oppføringen og wrapper-stien
+   til i `tsconfig.app.json`. Behold det som alt står i `include`
+   (`src/**/*.ts` i et nytt prosjekt):
+
+```json
+{
+  "compilerOptions": {
+    "paths": {
+      "@folkehelseinstituttet/designsystem/angular-wrappers/*": [
+        "./node_modules/@folkehelseinstituttet/designsystem/angular-wrappers/*"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "./node_modules/@folkehelseinstituttet/designsystem/angular-wrappers/*"
+  ]
+}
+```
+
+2. Med `@angular/build:application`: ekskluder wrapperne fra utviklingsserverens
+   prebundling i `angular.json`:
+
+```json
+{
+  "projects": {
+    "<prosjekt>": {
+      "architect": {
+        "serve": {
+          "options": {
+            "prebundle": {
+              "exclude": ["@folkehelseinstituttet/designsystem/angular-wrappers/*"]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+3. Legg til theme CSS i `angular.json` som i steg 2 under
+   [Oppsett uten wrappere](#oppsett-uten-wrappere).
+
+4. Importer wrapperen i komponenten. Wrapperen importerer og registrerer web
+   componenten selv, og `CUSTOM_ELEMENTS_SCHEMA` trengs ikke for elementer med
+   importert wrapper:
+
+```typescript
+import { Component } from '@angular/core';
+import { FhiButtonAngularWrapper } from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-button.component';
+import { FhiIconPlusAngularWrapper } from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-icon-plus.component';
+
+@Component({
+  selector: 'app-eksempel',
+  imports: [FhiButtonAngularWrapper, FhiIconPlusAngularWrapper],
+  template: `<fhi-button (click)="leggTil()"><fhi-icon-plus></fhi-icon-plus> Legg til</fhi-button>`,
+})
+export class EksempelComponent {
+  leggTil() {}
+}
+```
+
+**Regler i maler med wrappere:**
+
+- Et `fhi-*`-element uten importert wrapper gir `NG8001` (ukjent element) i
+  komponenter uten `CUSTOM_ELEMENTS_SCHEMA`. Importer wrapperen for hvert
+  element som brukes, også ikoner og `fhi-select-item`.
+- Bind med attributtnavnet, ikke property-navnet: `[help-text]`,
+  `[max-width]`, `[close-button-label]`, `[column-span]`. Property-navnet gir
+  `NG8002` (bekreftet med `[iconOnly]` på `fhi-button`).
+- Tall og boolske verdier må bindes som property når malene typesjekkes
+  strengt, som i et nytt Angular 22-prosjekt: `[level]="1"`,
+  `[column-span]="2"`, `[checked]="true"`, `[disabled]="true"`. De statiske
+  formene `level="1"`, `checked` og `disabled` gir `TS2322`. Strengverdier kan
+  stå som vanlige attributter (`size="small"`, `heading="Tittel"`).
+- Disse inputene er påkrevde i wrapperne og gir `NG8008` når de mangler:
+
+  | Wrapper | Påkrevd | Merknad |
+  |---------|---------|---------|
+  | `fhi-data-table-cell` | `column-span` | Valgfri i web componenten. Sett `[column-span]="1"` på vanlige celler |
+  | `fhi-segmented-control` | `value` | Valgfri i web componenten |
+  | `fhi-modal-dialog` | `heading`, `close-button-label` | |
+  | `fhi-display`, `fhi-title`, `fhi-headline` | `level` | |
+
+**Metoder finnes ikke på wrapperne.** `show()` og `close()` på
+`fhi-modal-dialog` ligger på DOM-elementet. En malreferanse (`#dlg`) peker på
+wrapperen, så `dlg.show()` gir `TS2339`. Styr dialogen med `open` i stedet:
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { FhiButtonAngularWrapper } from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-button.component';
+import { FhiModalDialogAngularWrapper } from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-modal-dialog.component';
+
+@Component({
+  selector: 'app-bekreft',
+  imports: [FhiButtonAngularWrapper, FhiModalDialogAngularWrapper],
+  template: `
+    <fhi-button (click)="dialogApen.set(true)">Åpne</fhi-button>
+    <fhi-modal-dialog heading="Bekreft" close-button-label="Lukk"
+      [open]="dialogApen()" (close)="dialogApen.set(false)">
+      <div slot="body">Innhold</div>
+    </fhi-modal-dialog>
+  `,
+})
+export class BekreftComponent {
+  dialogApen = signal(false);
+}
+```
+
+`close` sendes også ved første rendering og flere ganger per lukking; se
+[Modal Dialog](components/fhi-modal-dialog.md#events). La handleren bare sette
+tilstanden.
+
+**Ikke bland wrappere og direkte komponentimport uten å ekskludere hele
+pakken.** Brukes wrappere sammen med direkte import
+(`import '@folkehelseinstituttet/designsystem/fhi-radio';`) i samme app, lastes
+komponentene to ganger under `ng serve`, og appen stopper med
+`NotSupportedError: … the name "fhi-…" has already been used with this registry`.
+Ekskluder da hele pakken i steg 2:
+`"exclude": ["@folkehelseinstituttet/designsystem"]`. `ng build` påvirkes ikke.
 
 ### Angular Forms
 
@@ -261,6 +409,99 @@ export class AppComponent {
   <fhi-checkbox formControlName="myCheckbox" label="Avkrysningsboks"></fhi-checkbox>
 </form>
 ```
+
+**Radiogrupper med valg 2 og tastatur:** Direktivet gir riktig kontrollverdi
+ved startverdi, `setValue` og klikk. Piltastene dekkes ikke:
+
+- Uten `name` på radioene, som i eksempelet over, bytter ikke piltastene valg.
+  Hver radio nås med Tab og velges med mellomrom, og kontrollen oppdateres.
+- Med felles `name` (prøvd med samme verdi som `formControlName`) bytter
+  piltastene valg, og FormData følger med, men kontrollen beholder den gamle
+  verdien. `fhi-radio` sender ikke `change` ved piltastvalg; se
+  [Radio](components/fhi-radio.md#events).
+
+Må gruppen ha både piltaster og riktig kontrollverdi, gir native
+`<input type="radio">` med felles `name` og `formControlName` det, uten
+designsystemets utseende. Bekreftet med tastetrykk i Chromium, Angular 22.3 og
+v0.52.2.
+
+**Valg 3 — accessorene i Angular-wrapperne (fra v0.50.0):**
+
+Wrapperfilene for skjemakomponentene eksporterer en `ControlValueAccessor` ved
+siden av wrapperen: `FhiTextInputValueAccessor`, `FhiTextAreaValueAccessor`,
+`FhiDateInputValueAccessor`, `FhiSelectValueAccessor`,
+`FhiCheckboxValueAccessor` og `FhiRadioValueAccessor`.
+
+```typescript
+import { Component } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import {
+  FhiTextInputAngularWrapper,
+  FhiTextInputValueAccessor,
+} from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-text-input.component';
+
+@Component({
+  selector: 'app-skjema',
+  imports: [ReactiveFormsModule, FhiTextInputAngularWrapper, FhiTextInputValueAccessor],
+  template: `
+    <form [formGroup]="skjema">
+      <fhi-text-input formControlName="navn" label="Navn"></fhi-text-input>
+    </form>
+  `,
+})
+export class SkjemaComponent {
+  skjema = new FormGroup({ navn: new FormControl('') });
+}
+```
+
+Atferd per accessor, kjørt med Angular 22.3 og v0.52.2 der ikke annet står:
+
+| Accessor | Atferd |
+|----------|--------|
+| `FhiTextInputValueAccessor` | Startverdi, `setValue` og brukerens endringer synkroniseres begge veier |
+| `FhiSelectValueAccessor` | Startverdi og `setValue` synkroniseres, og kontrollen ender på brukerens valg. Ved hvert brukervalg får `valueChanges` først den gamle verdien to ganger og deretter den nye (`a`, `a`, `b`) |
+| `FhiTextAreaValueAccessor`, `FhiDateInputValueAccessor` | Samme accessor-kode som for `fhi-text-input` (ikke kjørt) |
+| `FhiCheckboxValueAccessor` | Avkrysningen følger kontrollverdien. Når brukeren krysser av, får kontrollen komponentens `value`-streng, og `null` når krysset fjernes — ikke `true`/`false` |
+| `FhiRadioValueAccessor` | Brukerens klikk gir riktig kontrollverdi, men startverdi og `setValue` krysser av feil radio: accessoren setter `checked` etter om kontrollverdien er sann (`!!value`) og sammenligner den ikke med radioens `value` |
+
+Skal noe kjøres én gang per brukervalg i `fhi-select`, for eksempel å laste
+data, lytt på elementets `change` og les `event.target.value` i stedet for
+`valueChanges`:
+
+```typescript
+// I malen: <fhi-select formControlName="format" label="Format" (change)="onValg($event)">
+onValg(event: Event) {
+  const format = (event.target as HTMLSelectElement).value;
+  // Kjøres én gang per brukervalg, med den nye verdien
+}
+```
+
+**Radiogrupper, og avkrysningsbokser som skal gi `true`/`false`:** bruk web
+componenten direkte med direktivet fra valg 2 i stedet for wrapperens accessor.
+For radiogrupper gjelder tastaturbegrensningene under valg 2 også her.
+
+- Ta ikke `FhiRadioAngularWrapper` eller `FhiRadioValueAccessor` (eller
+  checkbox-variantene) med i komponentens `imports`.
+- Legg til `CUSTOM_ELEMENTS_SCHEMA` og direktivet fra valg 2.
+- Registrer elementet med
+  `import '@folkehelseinstituttet/designsystem/fhi-radio';` og ekskluder hele
+  pakken fra prebundling (se [Angular-wrappere](#angular-wrappere-fra-v0500)).
+
+Andre elementer i samme komponent kan fortsatt bruke wrappere.
+
+**Ikke kombiner wrapper og valg 2-direktiv på samme element.** Med
+`FhiRadioAngularWrapper` eller `FhiCheckboxAngularWrapper` i `imports` sammen
+med et direktiv fra valg 2 vises ikke kontrollens startverdi i komponenten.
+Senere `setValue` og brukerens klikk virker.
+
+**Kontrollverdi og FormData kan avvike** i skjema som styres av Angular Forms:
+
+- `fhi-checkbox`: med startverdi `true` i kontrollen vises boksen avkrysset,
+  mens feltet mangler i FormData. Det gjelder både valg 2 og valg 3, fordi
+  programmatisk `checked` ikke oppdaterer FormData; se
+  [Checkbox](components/fhi-checkbox.md#programmatisk-checked-og-formdata).
+- `fhi-radio` med felles `name`: etter et piltastvalg har FormData den nye
+  verdien og kontrollen den gamle.
 
 Uten Angular Forms (vanlig HTML-form, JS-event-håndtering) trengs ingen av disse
 direktivene — komponentene fungerer direkte.

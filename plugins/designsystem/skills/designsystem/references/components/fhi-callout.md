@@ -15,8 +15,9 @@ import '@folkehelseinstituttet/designsystem/fhi-callout';
 | `variant` | `variant` | `'subtle' \| 'bordered'` | `'subtle'` | `bordered` gir synlig kantlinje |
 
 Ugyldig `color` normaliseres til `neutral`, ugyldig `variant` til `subtle`.
-`accent` og `info` er ikke støttede farger. Manifestet oppgir bare `string`;
-verdiene og normaliseringen over er verifisert i TypeScript-koden.
+`accent` og `info` er ikke støttede farger. Manifestet oppgir verdiene fra
+v0.50.0 (bare `string` i eldre versjoner); normaliseringen er verifisert i
+TypeScript-koden.
 
 ## Slots
 
