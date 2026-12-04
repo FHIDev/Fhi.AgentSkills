@@ -53,6 +53,11 @@ Det finnes **ikke** noe `placeholder`-attributt.
 | `input` | Utløses når valgt alternativ endres |
 | `change` | Utløses når valgt alternativ endres |
 
+Ved ett brukervalg får en lytter på `fhi-select` `input` to ganger, begge med
+den gamle verdien i `event.target.value`, og deretter `change` én gang med den
+nye. Les verdien i `change`. Bekreftet med tastetrykk i Chromium i v0.47.1 og
+v0.52.2.
+
 ### Slot
 
 Default slot — `fhi-select-item`-elementer. Andre elementer ignoreres.

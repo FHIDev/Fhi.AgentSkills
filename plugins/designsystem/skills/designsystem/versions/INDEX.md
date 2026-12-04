@@ -5,7 +5,7 @@ Støttepolicy: Latest + 9 tidligere minor (totalt 10 minor).
 
 | Versjon | Status      | Nøkkelavvik vs latest                             | Delta-fil       |
 |---------|-------------|---------------------------------------------------|-----------------|
-| 0.52.x  | Latest      | — | — |
+| 0.52.x  | Latest      | Ingen delta. På en eldre patch i minoren: bruk referansefilene og se FEATURES.md for det som er innført etter din patch | — |
 | 0.51.x  | Supported   | `fhi-radio` uten `delegatesFocus` (fra 0.52.0); eldre `fhi-label`-styling (endret i 0.52.2) (se FEATURES.md) | [v0.51.x.md](v0.51.x.md) |
 | 0.50.x  | Supported   | Mangler ikonet `home` (se FEATURES.md) | [v0.50.x.md](v0.50.x.md) |
 | 0.49.x  | Supported   | Mangler Angular-wrappere; programmatisk `fhi-select.value` oppdaterer ikke FormData (se FEATURES.md) | [v0.49.x.md](v0.49.x.md) |

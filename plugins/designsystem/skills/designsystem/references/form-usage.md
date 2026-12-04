@@ -65,6 +65,11 @@ oppdateres. For eksempel kan feltet vise `b` mens skjemaet fortsatt sender
 verdi i slike forløp i disse versjonene. Se [Select](components/fhi-select.md)
 for forskjellen mellom feltets `value` og endringer på alternativene.
 
+## Programmatisk Checkbox-verdi
+
+Programmatisk `fhi-checkbox.checked` endrer visningen uten å oppdatere
+FormData. Se [Checkbox](components/fhi-checkbox.md#programmatisk-checked-og-formdata).
+
 ## Feilstatus
 
 Fra v0.47.3 setter `status="error"` `aria-invalid="true"` på det indre feltet i

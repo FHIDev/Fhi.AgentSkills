@@ -27,8 +27,13 @@ komponenten `console.error`, men viser fortsatt hjelpeteksten.
 
 | Event | Beskrivelse |
 |-------|-------------|
-| `change` | Utløses når denne radioen velges |
-| `input` | Utløses når denne radioen velges |
+| `change` | Utløses når brukeren velger denne radioen med klikk eller mellomrom |
+| `input` | Utløses når brukeren velger denne radioen med klikk eller mellomrom |
+
+Bytter brukeren valg med piltastene i en gruppe med felles `name`, sendes
+verken `change` eller `input`. `checked` og FormData oppdateres likevel. Kode
+som bare lytter på `change`, får da ikke med seg valget. Bekreftet med
+tastetrykk i Chromium i v0.47.1 og v0.52.2.
 
 ## Form reset
 

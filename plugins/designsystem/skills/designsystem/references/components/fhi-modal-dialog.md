@@ -72,7 +72,13 @@ I eldre versjoner kan dette forløpet etterlate `body.style.overflow='hidden'`.
 | Event | Beskrivelse |
 |-------|-------------|
 | `toggle` | Utløses ved åpning og lukking. `event.newState` er `'open'` eller `'closed'`. |
-| `close` | Utløses kun ved lukking |
+| `close` | Utløses ved lukking |
+
+Begge sendes også én gang ved første rendering (`toggle` med `newState`
+`'closed'`). Hver åpning og lukking gir dessuten mer enn én hendelse: `toggle`
+to ganger ved `show()`, og både `toggle` og `close` to ganger ved `close()` og
+lukkeknappen og flere ganger ved Escape. Lyttere må tåle gjentatte kall.
+Bekreftet i v0.47.1 og v0.52.2.
 
 ## Slots
 

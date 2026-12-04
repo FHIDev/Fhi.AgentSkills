@@ -174,8 +174,11 @@ Pakken inneholder Angular-wrappere under
 per web component og ikon, med klassenavn `Fhi{Navn}AngularWrapper`
 (`FhiButtonAngularWrapper`, `FhiIconSearchAngularWrapper`) og samme selector
 som tag-navnet. Upstream anbefaler wrapperne for intellisense og typestøtte;
-de vedlikeholdes av FHI Statistikk-teamet. API-et er én-til-én med web
-componentene, så komponentreferansene gjelder også for wrapperne.
+de vedlikeholdes av FHI Statistikk-teamet. Upstream beskriver API-et som
+én-til-én med web componentene. Det gjelder attributter og events, så de delene
+av komponentreferansene gjelder også for wrapperne. Wrapperne har ikke
+komponentenes metoder, og noen inputs er påkrevde bare i wrapperen; se reglene
+under.
 
 Wrapperne publiseres som TypeScript-kilde og kompileres av prosjektets egen
 Angular-kompilator. Pakken deklarerer ikke `@angular/core`/`@angular/forms` som
@@ -267,6 +270,35 @@ export class EksempelComponent {
   | `fhi-segmented-control` | `value` | Valgfri i web componenten |
   | `fhi-modal-dialog` | `heading`, `close-button-label` | |
   | `fhi-display`, `fhi-title`, `fhi-headline` | `level` | |
+
+**Metoder finnes ikke på wrapperne.** `show()` og `close()` på
+`fhi-modal-dialog` ligger på DOM-elementet. En malreferanse (`#dlg`) peker på
+wrapperen, så `dlg.show()` gir `TS2339`. Styr dialogen med `open` i stedet:
+
+```typescript
+import { Component, signal } from '@angular/core';
+import { FhiButtonAngularWrapper } from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-button.component';
+import { FhiModalDialogAngularWrapper } from '@folkehelseinstituttet/designsystem/angular-wrappers/fhi-modal-dialog.component';
+
+@Component({
+  selector: 'app-bekreft',
+  imports: [FhiButtonAngularWrapper, FhiModalDialogAngularWrapper],
+  template: `
+    <fhi-button (click)="dialogApen.set(true)">Åpne</fhi-button>
+    <fhi-modal-dialog heading="Bekreft" close-button-label="Lukk"
+      [open]="dialogApen()" (close)="dialogApen.set(false)">
+      <div slot="body">Innhold</div>
+    </fhi-modal-dialog>
+  `,
+})
+export class BekreftComponent {
+  dialogApen = signal(false);
+}
+```
+
+`close` sendes også ved første rendering og flere ganger per lukking; se
+[Modal Dialog](components/fhi-modal-dialog.md#events). La handleren bare sette
+tilstanden.
 
 **Ikke bland wrappere og direkte komponentimport uten å ekskludere hele
 pakken.** Brukes wrappere sammen med direkte import
@@ -378,6 +410,21 @@ export class AppComponent {
 </form>
 ```
 
+**Radiogrupper med valg 2 og tastatur:** Direktivet gir riktig kontrollverdi
+ved startverdi, `setValue` og klikk. Piltastene dekkes ikke:
+
+- Uten `name` på radioene, som i eksempelet over, bytter ikke piltastene valg.
+  Hver radio nås med Tab og velges med mellomrom, og kontrollen oppdateres.
+- Med felles `name` (prøvd med samme verdi som `formControlName`) bytter
+  piltastene valg, og FormData følger med, men kontrollen beholder den gamle
+  verdien. `fhi-radio` sender ikke `change` ved piltastvalg; se
+  [Radio](components/fhi-radio.md#events).
+
+Må gruppen ha både piltaster og riktig kontrollverdi, gir native
+`<input type="radio">` med felles `name` og `formControlName` det, uten
+designsystemets utseende. Bekreftet med tastetrykk i Chromium, Angular 22.3 og
+v0.52.2.
+
 **Valg 3 — accessorene i Angular-wrapperne (fra v0.50.0):**
 
 Wrapperfilene for skjemakomponentene eksporterer en `ControlValueAccessor` ved
@@ -411,13 +458,27 @@ Atferd per accessor, kjørt med Angular 22.3 og v0.52.2 der ikke annet står:
 
 | Accessor | Atferd |
 |----------|--------|
-| `FhiTextInputValueAccessor`, `FhiSelectValueAccessor` | Startverdi, `setValue` og brukerens endringer synkroniseres begge veier |
+| `FhiTextInputValueAccessor` | Startverdi, `setValue` og brukerens endringer synkroniseres begge veier |
+| `FhiSelectValueAccessor` | Startverdi og `setValue` synkroniseres, og kontrollen ender på brukerens valg. Ved hvert brukervalg får `valueChanges` først den gamle verdien to ganger og deretter den nye (`a`, `a`, `b`) |
 | `FhiTextAreaValueAccessor`, `FhiDateInputValueAccessor` | Samme accessor-kode som for `fhi-text-input` (ikke kjørt) |
 | `FhiCheckboxValueAccessor` | Avkrysningen følger kontrollverdien. Når brukeren krysser av, får kontrollen komponentens `value`-streng, og `null` når krysset fjernes — ikke `true`/`false` |
-| `FhiRadioValueAccessor` | Brukerens valg gir riktig kontrollverdi, men startverdi og `setValue` krysser av feil radio: accessoren setter `checked` etter om kontrollverdien er sann (`!!value`) og sammenligner den ikke med radioens `value` |
+| `FhiRadioValueAccessor` | Brukerens klikk gir riktig kontrollverdi, men startverdi og `setValue` krysser av feil radio: accessoren setter `checked` etter om kontrollverdien er sann (`!!value`) og sammenligner den ikke med radioens `value` |
+
+Skal noe kjøres én gang per brukervalg i `fhi-select`, for eksempel å laste
+data, lytt på elementets `change` og les `event.target.value` i stedet for
+`valueChanges`:
+
+```typescript
+// I malen: <fhi-select formControlName="format" label="Format" (change)="onValg($event)">
+onValg(event: Event) {
+  const format = (event.target as HTMLSelectElement).value;
+  // Kjøres én gang per brukervalg, med den nye verdien
+}
+```
 
 **Radiogrupper, og avkrysningsbokser som skal gi `true`/`false`:** bruk web
-componenten direkte med direktivet fra valg 2 i stedet for wrapperens accessor:
+componenten direkte med direktivet fra valg 2 i stedet for wrapperens accessor.
+For radiogrupper gjelder tastaturbegrensningene under valg 2 også her.
 
 - Ta ikke `FhiRadioAngularWrapper` eller `FhiRadioValueAccessor` (eller
   checkbox-variantene) med i komponentens `imports`.
@@ -432,6 +493,15 @@ Andre elementer i samme komponent kan fortsatt bruke wrappere.
 `FhiRadioAngularWrapper` eller `FhiCheckboxAngularWrapper` i `imports` sammen
 med et direktiv fra valg 2 vises ikke kontrollens startverdi i komponenten.
 Senere `setValue` og brukerens klikk virker.
+
+**Kontrollverdi og FormData kan avvike** i skjema som styres av Angular Forms:
+
+- `fhi-checkbox`: med startverdi `true` i kontrollen vises boksen avkrysset,
+  mens feltet mangler i FormData. Det gjelder både valg 2 og valg 3, fordi
+  programmatisk `checked` ikke oppdaterer FormData; se
+  [Checkbox](components/fhi-checkbox.md#programmatisk-checked-og-formdata).
+- `fhi-radio` med felles `name`: etter et piltastvalg har FormData den nye
+  verdien og kontrollen den gamle.
 
 Uten Angular Forms (vanlig HTML-form, JS-event-håndtering) trengs ingen av disse
 direktivene — komponentene fungerer direkte.
