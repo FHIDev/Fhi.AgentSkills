@@ -16,7 +16,7 @@ Alle kluster-overlays inkluderer `policies-waf`, og Envoy Gateway er installert 
 |---|---|
 | `restrict-tenant-waf-wasm-source` | Enforce: Wasm-kilden må være `Image` med URL under `crfhiskybert.azurecr.io/waf/*`. |
 | `inject-tenant-waf-bundle` | Muterer en eksisterende `EnvoyExtensionPolicy` ved opprettelse/oppdatering, men bare når `waf.skybert.fhi.no/bundle` er `owasp-detection` eller `owasp`; oppretter ikke policyen for tenanten. |
-| `require-tenant-waf-coverage` | Audit: rapporterer HTTPRoute uten en EnvoyExtensionPolicy i samme namespace som peker direkte på ruten med `targetRefs.kind: HTTPRoute` og riktig navn. Sjekken beviser ikke at WAF faktisk kjører. |
+| `require-tenant-waf-coverage` | Audit: rapporterer HTTPRoute uten en EnvoyExtensionPolicy i samme namespace som peker direkte på ruten med `targetRefs.kind: HTTPRoute` og riktig navn. Ruter uten `backendRefs`, f.eks. rene redirects, vurderes ikke. Sjekken beviser ikke at WAF faktisk kjører. |
 
 Dekking via Gateway/Backend som docs omtaler, telles ikke av denne Audit-regelen. PolicyException følger plattformens vanlige avklaringsløp; manglende dekning blokkerer ikke apply gjennom denne regelen.
 

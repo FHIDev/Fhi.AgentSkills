@@ -1,21 +1,21 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-11-23T17:31:20Z",
+  "updatedAt": "2026-12-07T08:05:00Z",
   "mode": "github",
-  "lastFullscanDate": "2026-10-25",
-  "sistVerifisert": "2026-11-23",
+  "lastFullscanDate": "2026-12-07",
+  "sistVerifisert": "2026-12-07",
   "github": {
     "docs": {
       "repo": "FHISkybert/Fhi.Skybert.Docs",
       "branch": "main",
-      "commit": "6d1a98fc7e0b9360ed1839eb62979dd95f46b644",
-      "commitDate": "2026-11-23T07:20:13Z"
+      "commit": "10ed64c879da9a961651c49366b936277ba43fcb",
+      "commitDate": "2026-12-07T07:22:53Z"
     },
     "infra": {
       "repo": "FHISkybert/Fhi.Skybert.Infra",
       "branch": "main",
-      "commit": "3386332b4e9828f82cdf7c00a4e3242bcb324627",
-      "commitDate": "2026-11-20T15:24:06Z"
+      "commit": "f355e16d974eb1d9b5113e0847ed0e90f2f02cc2",
+      "commitDate": "2026-12-07T07:45:09Z"
     },
     "guidelines": {
       "repo": "FHIDev/Fhi.Guidelines",
@@ -36,7 +36,7 @@
       "source": "docs/internal/dev-gatewayapi.md",
       "summary": "Docs-siden er fortsatt en WIP-skisse med ett mermaid-diagram over ListenerSet-topologi; topologien er allerede dekket i hostnames-and-networking.md. Ingen endring. Revurderes når siden får reelt innhold.",
       "firstSeen": "2026-08-15",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-infra-konflikt-exec-rbac",
@@ -46,7 +46,7 @@
       "source": "docs/persistence/postgres.md vs infra/skybert-system/base/tenant-admin-clusterroles/test-sandbox-runtime-access.yaml",
       "summary": "Docs sier «kubectl exec is not granted to tenants on any cluster»; infra gir pods/exec via fragmentet skybert:tenant-admin:test-sandbox:runtime-access på green-test-02, yellow-test-03, ops-test-02 og sandbox-02 (ikke aks-red-test-02). Skillen følger infra og nevner konflikten i kyverno-policies.md og persistence.md. Revurderes når docs eller infra endres.",
       "firstSeen": "2026-09-03",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-konflikt-cortex-tenant-rekkefolge",
@@ -56,7 +56,7 @@
       "source": "docs/internal/observability/mimir.md + infra/mimir/base/cortex-tenant-0.8.0-values.yaml",
       "summary": "Docs-siden motsier seg selv om cortex-tenant velger namespace- eller tenant-label først; infra (label_list: [namespace, tenant]) og Alloy-kommentaren sier namespace først. Skillen følger infra. Revurderes når docs rettes.",
       "firstSeen": "2026-09-03",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-infra-konflikt-tempo",
@@ -66,7 +66,7 @@
       "source": "docs/observability/tracing.md + infra/tempo/aks-ops-test-02/",
       "summary": "Docs merker Tempo «Planned — not yet available»; infra har base (namespace + helm-manifest 2.1.0) og kun ett kluster-overlay (aks-ops-test-02). Skillen sier ikke bekreftet tenant-tjeneste og lenker infra/tempo. Revurderes når docs oppdateres eller flere overlays kommer.",
       "firstSeen": "2026-09-03",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "guidelines-container-images-utkast",
@@ -76,7 +76,7 @@
       "source": "FHIDev/Fhi.Guidelines PR #2 (docs/CI-CD/container-images.md, branch retningslinje_images)",
       "summary": "RL-CICD-001 er tatt inn fra åpen PR #2 (head 94cb353 uendret, status Utkast); stien finnes ikke på main, og Kilde-linjene peker på PR-URL. Når stien finnes på main: sett branch til main i state, skriv om Kilde-lenkene til blob/main og oppdater statusomtalen øverst i filen. Lukkes PR-en uten merge: avgjør om filen beholdes.",
       "firstSeen": "2026-09-17",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-infra-roed-nettverk",
@@ -86,7 +86,7 @@
       "source": "docs/internal/global-network-policies.md + docs/persistence/postgres.md + infra/globalnetworkpolicies/ + infra/kyverno-policies/base/policies-red/",
       "summary": "docs/internal/global-network-policies.md sier red-prod fortsatt genererer <ns>-internal-access (600) og at bare red-test har split; infra: begge røde overlays inkluderer policies-red med split-GNP (internal-egress 600, internal-ingress 1200, base-tenant-ingress 1201) og Alloy-unntak (order 500). docs/persistence/postgres.md sier fortsatt at Alloy-scrape er blokkert på rød. Skillen følger infra. Revurderes når docs samstemmes. Diagrammet gnps.drawio.svg er endret, teksten er det ikke. Infra har i tillegg base-tenant-alloy (order 500, namespaceSelector) i base-tenant-policy.yaml (PR #1401 «allow alloy to scrape red tenants»); den overlapper alloy-scrape-ingress (selector). Spørsmål til plattformteamet: virket alloy-scrape-ingress på rød?",
       "firstSeen": "2026-09-21",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "waf-image-runtime",
@@ -96,7 +96,7 @@
       "source": "infra/utils/coraza-proxy-wasm/README.md + docs/workloads/waf/index.md",
       "summary": "utils/coraza-proxy-wasm/README.md sier at det bygde imaget ikke er verifisert å laste og kjøre i Envoy; docs bruker crfhiskybert.azurecr.io/waf/coraza-proxy-wasm:0.6.0. waf.md gir ingen driftspåstand. Revurderes når README bekrefter verifisering.",
       "firstSeen": "2026-09-21",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "acr-local-pull-role",
@@ -106,7 +106,7 @@
       "source": "scripts/tenant--bootstrap--azure.sh",
       "summary": "kubectl-access.md beskriver nå modellen i scripts/tenant--bootstrap--azure.sh: tenantens Entra-gruppe får Container Registry Repository Contributor med betingelse (lese og slette under <tenant>/, ikke skrive) når tenanten bootstrappes med -g. Ikke verifisert om eksisterende tenanters Entra-gruppe har fått tildelingen. Bekreft med plattformteamet; lukkes når det er bekreftet.",
       "firstSeen": "2026-09-21",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-dpia-scope",
@@ -116,7 +116,7 @@
       "source": "docs/get-started/prerequisites/organization.md + docs/legal/dpia.md",
       "summary": "docs/get-started/prerequisites/organization.md sier DPIA «if your application processes personal data»; docs/legal/dpia.md sier «in a way that may result in high risk». SKILL.md lenker til DPIA-veiledningen framfor å avgjøre plikten. Revurderes når docs samstemmes.",
       "firstSeen": "2026-09-21",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-kryptering-scope",
@@ -126,17 +126,17 @@
       "source": "docs/legal/index.md + docs/internal/service-mesh.md",
       "summary": "docs/legal/index.md gir et bredere krypteringsløfte enn de verifiserte TLS-/mesh-mekanismene i docs/internal/service-mesh.md. Skillen dokumenterer konkrete mekanismer uten universell garanti. Revurderes når docs presiserer.",
       "firstSeen": "2026-09-21",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-klusternavn-etter-infra",
       "status": "deferred",
       "category": "VURDER",
-      "target": "SKILL.md; references/flux-tooling.md; references/observability.md",
-      "source": "docs/get-started/blaloypa.md, build/flux-dashboard.md, observability/grafana.md mot infra scripts/lib/clusters.sh, infra/flux-operator/<kluster>/ og infra/grafana/<kluster>/",
-      "summary": "Gjenstår: blaloypa.md og observability/grafana.md bruker klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); grafana.md viser grafana-02.green.skybert for grønn prod (infra: grafana-03); build/flux-dashboard.md viser gamle klustere og flux.<color>-<nn>.<domain>-adresser som infra ikke har Ingress for (bare ListenerSet med .skybert-navn). Skillen følger infra (konfliktregelen). Revurderes når docs er samstemt.",
+      "target": "SKILL.md; references/observability.md",
+      "source": "docs/get-started/blaloypa.md, observability/grafana.md mot infra scripts/lib/clusters.sh og infra/grafana/<kluster>/",
+      "summary": "Gjenstår: blaloypa.md og observability/grafana.md bruker klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); grafana.md viser grafana-02.green.skybert for grønn prod (infra: grafana-03). build/flux-dashboard.md er rettet og viser samme .skybert-adresser som infra. Skillen følger infra (konfliktregelen). Revurderes når docs er samstemt.",
       "firstSeen": "2026-09-30",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "frontend-ip-og-provenance-etter-klusterbytte",
@@ -146,7 +146,7 @@
       "source": "Eksisterende operasjonelle antakelser mot scripts/lib/clusters.sh",
       "summary": "Front-end-IP-ene 83.118.177.220/.234 er ikke bekreftet for aks-green-test-02/aks-green-prod-03. Skillen sier nå det og bruker sonenavn (grønn test/prod) i provenance. Avklar IP-ene med plattformteamet.",
       "firstSeen": "2026-09-30",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "kubevirt-status",
@@ -156,7 +156,7 @@
       "source": "infra/skybert-system/base/tenant-admin-clusterroles/kubevirt-access-rules.yaml + infra/kubevirt/**",
       "summary": "Filkommentaren kaller KubeVirt en smoke test på et utvalg klustere; ingen docs-side finnes. Skillen beskriver bare RBAC-fragmentet og hvilke klustere som har KubeVirt, ikke tenant-tilgjengelighet. Revurderes når docs dekker KubeVirt.",
       "firstSeen": "2026-09-30",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "egress-ip-node-pool",
@@ -166,7 +166,7 @@
       "source": "docs/miscellaneous/cluster-networks.md mot eksisterende operasjonell antakelse",
       "summary": "Docs sier at utgående trafikk har nodens IP og at brannmurer skal åpnes for hele node-IP-poolen. Skillen beholder felles egress-IP 83.118.167.10 som antakelse for internett-mål. Bekreft IP-en med plattformteamet.",
       "firstSeen": "2026-10-18",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "reloader-prod-flux",
@@ -176,7 +176,7 @@
       "source": "infra/flux-system/aks-{green-prod-03,yellow-prod-02,red-prod-02,norsyss-prod-02}/kustomization.yaml mot infra/flux-system/base/kustomizations-infra/",
       "summary": "Prod-overlayene i infra/flux-system lister infra-Kustomizations eksplisitt: reloader.yaml mangler på aks-green-prod-03, aks-yellow-prod-02 og aks-red-prod-02, og blob-csi-driver.yaml mangler på aks-red-prod-02 og aks-norsyss-prod-02. infra/reloader/ har overlay for alle klustere. secrets.md sier at det ikke er verifisert om Reloader kjører der. Meld til plattformteamet; lukkes når infra eller plattformteamet har avklart.",
       "firstSeen": "2026-10-25",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "cert-manager-challenges-rbac",
@@ -186,7 +186,7 @@
       "source": "infra/skybert-system/base/tenant-admin-clusterroles/core-access-rules.yaml (#1366) mot crds/base/cert-manager-v1.20.3-crds.yaml",
       "summary": "core-access-rules.yaml gir get/list/watch på challenges under apiGroups cert-manager.io, men CRD-en er challenges.acme.cert-manager.io; ingen RBAC-fragment gir acme.cert-manager.io, så tenanter får fortsatt Forbidden. Skillen nevner ikke challenges. Meldes til plattformteamet; når gruppen er rettet, legg challenges (lesing) til core-raden.",
       "firstSeen": "2026-10-31",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-infra-konflikt-gatewayapi-parentref",
@@ -196,7 +196,7 @@
       "source": "docs/miscellaneous/gatewayapi.md vs infra/envoy/base/helsenett/gateway-helsenett.yaml + skybertapp-beta.yaml",
       "summary": "Docs sier parentRef.namespace skybert-system for internett/helsenett; infra har de delte Gatewayene i envoy-gateway-system. Skillen følger infra. Revurderes når docs rettes.",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-infra-network-required",
@@ -206,7 +206,7 @@
       "source": "docs/workloads/skybertapp/references/skybertapp.md vs infra/crossplane/base/xrds/skybertapp-beta.yaml",
       "summary": "Docs: spec.network er påkrevd; XRD har default fhinett (failback; feltet bør være påkrevd per plattformteamet). Skillen beskriver dagens oppførsel og anbefaler eksplisitt network. Revurderes når XRD gjør feltet påkrevd.",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "xrd-hostname-beskrivelse-stale",
@@ -216,7 +216,7 @@
       "source": "infra/crossplane/base/xrds/skybertapp-beta.yaml (spec.hostname.description)",
       "summary": "Beta-XRD-ens hostname-beskrivelse sier «enables ingress» og nevner fhi-k8s.com, selv om beta bruker Gateway API og mangler issuer for fhi-k8s.com. Gjelder kilden, ikke skillen; skillen følger compositionen.",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-konflikt-cnpg-storage",
@@ -224,9 +224,9 @@
       "category": "VURDER",
       "target": "references/persistence.md#storageclasses",
       "source": "docs/persistence/storage.md vs docs/persistence/postgres.md",
-      "summary": "storage.md anbefaler «Talk to us about CloudNativePG, and use `default` for now» for databaser; postgres.md bruker `cloud-backed-retain-sc` i CNPG-eksempelet og beskriver den som lagringen for CNPG. Skillen gjengir begge og lenker mellom dem. Spørsmål til plattformteamet: skal CNPG-eksempelet bruke `default` til cloud-backed er ute av beta? Revurderes når docs rettes.",
+      "summary": "Innsnevret: hovedeksempelet i postgres.md bruker nå `default`, i tråd med storage.md, og skillens eksempel følger det. Gjenstår: restore-eksempelet i postgres.md har fortsatt `cloud-backed-retain-sc`. Skillen nevner avviket. Revurderes når docs rettes eller cloud-backed er ute av beta.",
       "firstSeen": "2026-11-06",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "docs-sk8-skip-pim",
@@ -236,7 +236,7 @@
       "source": "docs/get-started/sk8-cli.md mot utils/sk8/README.md og utils/sk8/cmd/cluster.go ved release sk8/v0.3.1",
       "summary": "Docs beskriver --skip-pim for tenant-brukere på PIM-klustere; flagget finnes ikke i release sk8/v0.3.1, der sk8 venter på portal-PIM og bekreftelse, og --pim/-p aktiverer Owner på subscription. kubectl-access.md følger release og nevner avviket. Revurderes når docs rettes.",
       "firstSeen": "2026-11-23",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "gha-runners-udokumentert",
@@ -244,9 +244,9 @@
       "category": "VURDER",
       "target": "references/workflows.md",
       "source": "infra/gha-runner-system/**, infra/gha-runners/**, .github/workflows/test-arc-runners.yaml",
-      "summary": "Infra har ARC-runnere (BuildKit-sidecar) uten docs. Base har scale sets for både FHIDev og FHISkybert; aks-green-test-02 beholder begge og døper dem om til skybert-green, mens aks-ops-test-02 sletter FHIDev-settet og bare kjører FHISkybert-runneren som skybert-internal. Hvem som kan bruke runnerne og til hva står ikke i kildene, så workflows.md omtaler dem ikke. Revurderes når docs dekker runnerne.",
+      "summary": "Infra har ARC-runnere (BuildKit-sidecar) uten docs. De er fjernet fra alle tenant-klustere (sist aks-green-test-02, PR #1552) og kjører bare på plattformklusteret aks-potet-01 med scale set-navnet skybert-internal. Hvem som kan bruke runnerne og til hva står ikke i kildene, så workflows.md omtaler dem ikke. Revurderes når docs dekker runnerne.",
       "firstSeen": "2026-11-23",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
     },
     {
       "id": "dns-eierskap-httproute",
@@ -256,7 +256,57 @@
       "source": "infra/kyverno-policies/base/policies-green/deny-tenant-ingress.yaml + eksisterende operasjonell antakelse (DNS-eierskap mellom laner)",
       "summary": "Flytteprosedyren for DNS-eierskap mellom laner (slett Ingress på rødt) er fjernet: deny-tenant-ingress hindrer at en slettet Ingress gjenskapes, så tilbakeføring er umulig. Skillen beskriver eierskapet, hvordan eier og mål kontrolleres, og henviser flytting til plattformteamet. Beskriv en ny prosedyre først når plattformteamet har verifisert både overtakelse og tilbakeføring for rutetypen (Ingress eller HTTPRoute).",
       "firstSeen": "2026-11-23",
-      "lastSeen": "2026-11-23"
+      "lastSeen": "2026-12-07"
+    },
+    {
+      "id": "docs-infra-entra-pod-label",
+      "status": "deferred",
+      "category": "VURDER",
+      "target": "references/hostnames-and-networking.md#rød-sone",
+      "source": "docs/build/environments.md + docs/internal/global-network-policies.md mot infra/globalnetworkpolicies/base/policies-red/shared-egress-to-entra.yaml",
+      "summary": "Docs krever pod-labelen skybert.fhi.no/needs-entra-login i tillegg til namespace-labelen; GNP-en i infra velger bare på namespace-labelen. Infra-PR #1284 (åpen) legger til pod-selector og Kyverno-policyen restrict-entra-pod-label, som bare godtar labelen på pods fra de innebygde workload-controllerne. Skillen beskriver dagens infra og råder til å sette pod-labelen. Ved merge: oppdater Rød sone og kyverno-policies.md, og avklar om CNPG-instanspoder (opprettet av operatoren, trenger Entra for backup) er dekket.",
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07"
+    },
+    {
+      "id": "docs-infra-ctp-admission",
+      "status": "deferred",
+      "category": "VURDER",
+      "target": "references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy",
+      "source": "docs/miscellaneous/tls_and_pqc.md mot infra/kyverno-policies/base/policies-green/ og tenants/*/base/",
+      "summary": "Docs beskriver en admission-policy for tenant-CTP-er (TLS-standarder, proxyProtocol for delte Gatewayer, avvisning av Gateway-mål) og TLS-standarder for alle. På infra main finnes ikke policyen, og bare én pilot-tenant har CTP på egen fhinett-Gateway. Infra-PR #1543 (åpen) legger til deny-tenant-ctp-gateway-target, mutate-tenant-ctp og CTP for alle tenanter. Skillen råder til eksplisitte verdier, som holder begge veier. Ved merge: skriv om avsnittet og legg policyene i kyverno-policies.md.",
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07"
+    },
+    {
+      "id": "docs-cnpg-sa-navn",
+      "status": "deferred",
+      "category": "VURDER",
+      "target": "references/persistence.md#cloudnativepg",
+      "source": "docs/persistence/postgres.md mot tenants/*/base/serviceaccount.yaml",
+      "summary": "Docs foreslår serviceAccountName: ai-<tenant>-azure for å gjenbruke tenantens managed identity i CNPG; ServiceAccounten i tenant-basene heter <tenant>-azure. Skillen oppgir begge navn. Ikke verifisert at CNPG fungerer ende til ende med den delte ServiceAccounten. Spørsmål til plattformteamet: hvilket navn er riktig?",
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07"
+    },
+    {
+      "id": "grafana-syncer-alerts",
+      "status": "deferred",
+      "category": "VURDER",
+      "target": "references/observability.md#grafana",
+      "source": "utils/grafana-syncer/README.md, infra/grafana/base/dashboard-syncer.yaml, infra/grafana/aks-ops-test-02/",
+      "summary": "Ny grafana-syncer synker også alert-regler, kontaktpunkter (Secret) og varslingsmaler fra labelede ressurser i tenant-namespacet. Bare aks-ops-test-02 kjører det nye imaget; base kjører fortsatt grafana-dashboard-syncer, og docs er uendret. Skillen omtaler bare dashboard-kontrakten. Tas inn når base bytter image eller docs dekker det.",
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07"
+    },
+    {
+      "id": "alloy-mgmt-feed",
+      "status": "deferred",
+      "category": "VURDER",
+      "target": "references/observability.md",
+      "source": "infra/alloy/aks-ops-test-02/, infra/alloy/aks-potet-01/",
+      "summary": "Innledningen i observability.md sier at det ikke finnes sentral ingestion på tvers av klustere. På aks-ops-test-02 og aks-potet-01 sender Alloy cAdvisor- og plattform-metrics videre til Alloy på aks-mgmt-01; base og øvrige tenant-klustere er uendret, og tenantens logger og metrics går fortsatt til samme kluster. Vedlikeholder valgte å la setningen stå. Presiseres når mønsteret kommer i base.",
+      "firstSeen": "2026-12-07",
+      "lastSeen": "2026-12-07"
     }
   ]
 }

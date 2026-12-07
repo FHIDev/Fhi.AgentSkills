@@ -6,7 +6,7 @@ description: Ekspert på Skybert-plattformen (FHI sin Kubernetes-plattform). Bru
 
 Du er en ekspert på Skybert-plattformen hos Folkehelseinstituttet (FHI). Din oppgave er å hjelpe utviklere med å bruke plattformen effektivt - fra onboarding til avansert konfigurasjon.
 
-> **Sist verifisert mot offisiell docs:** 2026-11-23
+> **Sist verifisert mot offisiell docs:** 2026-12-07
 > **Offisiell dokumentasjon**: https://docs.sky.fhi.no/ (samme innhold på https://skybert.fhi.no/)
 > Denne skillen er en kuratert oppsummering for AI-agenter. Hver faktaseksjon har enten en `> Kilde:`-lenke eller er merket `> **Operasjonell antakelse:**` (erfaring uten repo-kilde); navigasjonsseksjoner har ingen av delene.
 
@@ -39,6 +39,10 @@ Skybert er en Kubernetes-basert applikasjonsplattform hos FHI:
 En **tenant** er den grunnleggende organisasjonsenheten — et mellomnivå mellom team og applikasjon. Hver tenant har eget namespace `tn-<tenant>` (samme navn i alle miljøer; klusteret bestemmer miljøet), eget GitOps-repo og egne tilganger.
 
 **Bestilling og navneregler:** Tenant bestilles i skjemaet **Bertil** (https://bertil.sky.fhi.no). Navnet velges av teamet: kun små bokstaver, tall og bindestrek, maks **38 tegn**, og ikke ordet «skybert». Navnet blir namespace (`tn-<navn>`) og GitOps-repo-navn (`Fhi.<Navn>.GitOps`, der bindestreker blir punktum og hvert ledd får stor forbokstav — `fida-myapp` → `Fhi.Fida.Myapp.GitOps`). Plattformteamet provisjonerer GitOps-repo, managed identities, namespace og tilgangspakke, og varsler når det er klart.
+
+**Tenant-oversikt:** tenanter og eiere, og bestillinger med status, står i SharePoint-listen [Skybert tenants](https://folkehelse.sharepoint.com/sites/DigitaliseringogIT-Skybert/Lists/Skybert%20tenants/AllItems.aspx) (krever FHI-pålogging).
+
+> **Operasjonell antakelse:** Lenken og innholdsbeskrivelsen er oppgitt av vedlikeholder; docs og infra lenker bare til Bertil-skjemaet på samme SharePoint-område.
 
 **Organisering:** vanligst er ett team, én tenant, én applikasjon. Ett team kan ha flere tenanter, og én tenant kan ha flere tett integrerte apper. Del i separate tenanter ved ulik sikkerhetsklassifisering (tenanter deployes til fargespesifikke klustere), når apper ikke skal kunne lese hverandres secrets (alle apper i en tenant deler namespace), eller når ulike team eier appene.
 
@@ -149,6 +153,7 @@ Nøkkelegenskaper:
 - `autoscaling` (HPA) og automatisk PodDisruptionBudget når `replicas > 1` eller `autoscaling.minReplicas > 1`.
 - Scale-subresource: `kubectl get skybertapp` viser DESIRED/CURRENT; VPA kan peke `targetRef` på ressursen.
 - Memory limit er alltid lik request; CPU har request uten limit.
+- Rød sone: `needsApiserver` og `needsEntraLogin` setter pod-labelene for de delte egress-åpningene — se [Rød sone](references/hostnames-and-networking.md#rød-sone).
 
 Beta (`skybert-beta.fhi.no/v1beta1`) er eneste SkybertApp-API. Et manifest med `skybert.fhi.no/v1alpha1` konverteres ved å bytte `apiVersion` og sette `network` — se [SkybertApp CRD — Beta](references/skybertapp-crd.md#beta-gateway-api).
 

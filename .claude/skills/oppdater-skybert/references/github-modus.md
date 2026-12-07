@@ -270,14 +270,19 @@ scripts/lib/fhinett.sh
 utils/coraza-proxy-wasm/**
 utils/sk8/README.md
 utils/sk8/data/clusters.json
-# Kontrakten bak ConfigMap-dashboards i Grafana
-utils/grafana-dashboard-syncer/README.md
+# Kontrakten bak ConfigMap-dashboards i Grafana; hvilket image som kjører, står i
+# infra/grafana/base/dashboard-syncer.yaml og kluster-overlayenes patcher
+utils/grafana-syncer/README.md
+infra/grafana/base/dashboard-syncer.yaml
 
 # CloudNativePG — støttet tenant-komponent (operator, values, plugin-versjoner)
 infra/cloudnative-pg/**
 
 # Blob CSI — blob-fuse-klassen og hvilke klustere som har den
 infra/blob-csi-driver/**
+
+# Trivy Operator — hvilke klustere som har den (container-images.md); values er drift
+infra/trivy/*/kustomization.yaml
 
 # KubeVirt — smoke test på et utvalg klustere (hvilke klustere har operator/CRD-er); tenant-tilgang
 # styres av skybert:tenant-admin:kubevirt i infra/skybert-system/base/tenant-admin-clusterroles/
@@ -294,7 +299,7 @@ infra/kube-state-metrics/base/*-values.yaml
 infra/skybert-system/base/*.yaml
 ```
 
-**Lavprioritet i infra (ikke hardt ekskludert):** `crds/`, `infra/alloy/`, `infra/loki/`, `infra/mimir/`, `infra/grafana/` (utover `patch-env.yaml`/`kustomization.yaml` i mønsteret over), `infra/cert-manager/`, `infra/external-secrets/`, `infra/ingress-nginx/`, øvrige drifts-scripts, `scripts/FLOWS.md` og `scripts/skatlas/**` (intern script-dokumentasjon/SKAtlas-tooling — `FLOWS.md` kan konsulteres ved script-provenance, ikke dyplesing), samt `utils/**` utover Coraza-, sk8- og grafana-dashboard-syncer-filene i mønsteret over (Go-kildekode, `utils/version-checker/`, `utils/grafana-airgapped/`) og `.github/workflows/utils-sk8-*.yaml`, samt `infra/gha-runner-system/`, `infra/gha-runners/` og `.github/workflows/test-arc-runners.yaml` (plattformens ARC-runnere; ingen tenant-docs).
+**Lavprioritet i infra (ikke hardt ekskludert):** `crds/`, `infra/alloy/`, `infra/loki/`, `infra/mimir/`, `infra/grafana/` (utover `patch-env.yaml`/`kustomization.yaml` i mønsteret over), `infra/cert-manager/`, `infra/external-secrets/`, `infra/ingress-nginx/`, øvrige drifts-scripts, `scripts/FLOWS.md` og `scripts/skatlas/**` (intern script-dokumentasjon/SKAtlas-tooling — `FLOWS.md` kan konsulteres ved script-provenance, ikke dyplesing), samt `utils/**` utover Coraza-, sk8- og grafana-syncer-filene i mønsteret over (Go-kildekode, `utils/version-checker/`, `utils/grafana-airgapped/`) og `.github/workflows/utils-sk8-*.yaml`, samt `infra/gha-runner-system/`, `infra/gha-runners/` og `.github/workflows/test-arc-runners.yaml` (plattformens ARC-runnere; ingen tenant-docs), samt `talos/**`, `scripts/talos--apply.sh`, `.github/workflows/talos.yaml` og `**/aks-potet-01/**` (Talos-konfigurasjon og plattformkluster uten tenanter).
 
 **Ny tenant vs. innholdsendring:** `tenants/*/base/oci-repository.yaml` og `tenants/*/*/kustomization.yaml` (OCIRepository pr. tenant) og `infra/grafana/*/patch-orgs.yaml` (Entra-gruppe→org-mapping) endres typisk når en **ny tenant** legges til. Da følger de et allerede dokumentert mønster og gir normalt ingen skill-endring — og UUID-er/Entra-gruppe-IDer i `patch-orgs.yaml` filtreres bort per sikkerhetsreglene. Behandle dem kun som skill-relevante hvis selve mønsteret endres (nytt felt, ny provider, endret URL-konvensjon), ikke når en ny tenant-instans tilføyes.
 

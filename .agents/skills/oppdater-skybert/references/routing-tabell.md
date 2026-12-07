@@ -33,6 +33,7 @@
 | `docs/workloads/skybertapp/migrate-alpha-to-beta.md` | `references/skybertapp-crd.md` (Beta-seksjonen), `references/hostnames-and-networking.md` (fhinett-endinger) |
 | `docs/miscellaneous/domains.md` | `references/hostnames-and-networking.md#fhinett-hostnavn-beta` (kanonisk for `.skybert`-endinger) |
 | `docs/miscellaneous/gatewayapi.md` | `references/hostnames-and-networking.md` — kombiner med `infra/envoy/**`; ved konflikt (f.eks. `parentRef.namespace`) følger skillen infra |
+| `docs/miscellaneous/tls_and_pqc.md` | `references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy` — kombiner med CTP-filene i infra (raden under `infra/envoy/**`); admission-policyen docs beskriver kontrolleres mot `infra/kyverno-policies/base/policies-green/` før den omtales som aktiv |
 | `docs/miscellaneous/flambert.md`, `docs/miscellaneous/firewall-openings.md` | `references/hostnames-and-networking.md` — flambert-navn og brannmuråpninger; node-IP-ene kopieres ikke |
 | `docs/miscellaneous/cluster-networks.md` | `references/hostnames-and-networking.md` — lenke; node- og gateway-IP-tabellene kopieres ikke (interne IP-er) |
 | `docs/workloads/waf/*.md` | `references/waf.md` — kanonisk WAF-dekning; andre filer lenker kun |
@@ -110,8 +111,9 @@
 | `infra/globalnetworkpolicies/base/policies-red/*.yaml` | `references/hostnames-and-networking.md`, `references/kyverno-policies.md` |
 | `infra/globalnetworkpolicies/<kluster>/*.yaml` | Normalt ingen routing — tenant-spesifikke unntak (order 500) følger mønsteret i `references/hostnames-and-networking.md#rød-sone`. Inneholder interne IP-er; kopieres aldri. Kun ved nytt mønster (ny order, ny selector-type, nytt plattform-unntak) → `references/hostnames-and-networking.md` |
 | `infra/envoy/**` | `references/hostnames-and-networking.md`, `references/platform-architecture.md` (Gateway API/Envoy-status, kun tenant-impact) |
+| `infra/envoy/base/*/ctp-gateway-*.yaml`, `infra/skybert-system/base/ctp-gateway-fhinett.yaml`, `tenants/*/base/ctp-gateway-fhinett.yaml` | `references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy` — TLS-standarder og PROXY protocol på Gatewayene; tell hvor mange tenant-baser som har CTP før påstander om tenantens `fhinett`-Gateway |
 | `utils/sk8/README.md`, `utils/sk8/data/clusters.json` | `references/kubectl-access.md` — sk8 Go-CLI + innebygd klusterregister (brukerdokumentasjon: `docs/get-started/sk8-cli.md`). Øvrig `utils/**` (Go-kode, `version-checker/`, `grafana-airgapped/`) er lavprioritet/støy |
-| `utils/grafana-dashboard-syncer/README.md` | `references/observability.md` — kontrakten bak ConfigMap-dashboards |
+| `utils/grafana-syncer/README.md` | `references/observability.md` — kontrakten bak ConfigMap-dashboards. Alert-regler, kontaktpunkter og maler i samme README er bare relevante når `infra/grafana/base/dashboard-syncer.yaml` kjører `grafana-syncer`-imaget (ikke bare et enkelt kluster-overlay) |
 
 ### Retningslinje-repo (Fhi.Guidelines)
 

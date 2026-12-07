@@ -168,13 +168,17 @@ podDisruptionBudget:
 |------|------|----------|-------------|
 | `network` | string | `fhinett` | `fhinett`, `helsenett` eller `internett` — hvilken Gateway `ListenerSet`-en knyttes til. Docs kaller feltet påkrevd; sett det eksplisitt |
 | `hostname` | string | `""` | Hostname å eksponere via Gateway API (aktiverer Service, ListenerSet og HTTPRoute) |
+| `needsApiserver` | boolean | `false` | Rød sone: setter pod-labelen `skybert.fhi.no/needs-apiserver: "true"` på pod-template |
+| `needsEntraLogin` | boolean | `false` | Rød sone: setter pod-labelen `skybert.fhi.no/needs-entra-login: "true"` på pod-template |
 
 `fhinett` holder tjenesten internt i FHI/NIPH; `helsenett` og `internett` publiseres via plattformens offentlige domener.
 
 Støttede domener: `fhinett` bruker normalt klusterets `.skybert`-ending (tabell: [Fhinett-hostnavn](hostnames-and-networking.md#fhinett-hostnavn-beta)); `helsenett` og `internett` bruker `*.skytest.fhi.no` (test) eller `*.sky.fhi.no` (produksjon).
 Compositionen velger cert-manager-issuer bare ut fra hostnavnet, ikke `network`: `.skybert` → `local-issuer`, `.skytest.fhi.no` → `skytest-fhi-letsencrypt-azuredns-issuer`, `sky.fhi.no` → `sky-fhi-letsencrypt-azuredns-issuer`, og alt annet feiler. Et `.skybert`-navn fra feil kluster rendres derfor uten feil, men publiseres ikke i DNS. TLS-sertifikat provisjoneres automatisk. Se [Hostnavn og nettverk](hostnames-and-networking.md).
 
-> Kilde: https://docs.sky.fhi.no/workloads/skybertapp/references/skybertapp/ · https://docs.sky.fhi.no/miscellaneous/domains/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/crossplane/base/compositions/skybertapp-beta.yaml
+`needsApiserver` og `needsEntraLogin` setter bare pod-labelen. Åpningen krever også samme label på namespacet, som plattformteamet setter, og policyene finnes bare på rød. Hva de åpner, og hvordan labelene leses, står i [Rød sone](hostnames-and-networking.md#rød-sone).
+
+> Kilde: https://docs.sky.fhi.no/workloads/skybertapp/references/skybertapp/ · https://docs.sky.fhi.no/miscellaneous/domains/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/crossplane/base/compositions/skybertapp-beta.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/crossplane/base/xrds/skybertapp-beta.yaml
 
 ### Metrics
 

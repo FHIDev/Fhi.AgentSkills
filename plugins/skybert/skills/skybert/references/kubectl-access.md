@@ -59,8 +59,9 @@ er begrenset per kluster: i prod blokkerer Kyverno, i red-test mangler RBAC-frag
 `scripts/lib/clusters.sh` i infra-repoet er autoritativt register (navn, resource group,
 subscription, OIDC issuer, PIM). Docs publiserer de samme oppføringene maskinlesbart på
 https://docs.sky.fhi.no/sk8/clusters.json (`name`, `resourceGroup`, `subscription`,
-`oidcIssuerUrl`, `needsPim`). Plattformklusteret `aks-mgmt-01` står i begge, men hoster ikke
-tenanter og er utelatt fra tabellene under, som følger `clusters.sh`.
+`oidcIssuerUrl`, `needsPim`). Plattformklusteret `aks-mgmt-01` står i begge, og `aks-potet-01` bare i
+`clusters.sh`; ingen av dem hoster tenanter, og de er utelatt fra tabellene under, som ellers følger
+`clusters.sh`.
 `COLOR_GROUP_CLUSTERS` i samme fil definerer lanene: hver farge = sandbox + ett test- + ett
 prod-kluster.
 

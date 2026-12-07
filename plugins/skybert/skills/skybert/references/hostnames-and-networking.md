@@ -53,7 +53,7 @@ Med `network: fhinett` skal hostnavnet slutte på klusterets `.skybert`-sone. ex
 
 `local-issuer` signerer med en intern CA, «Skybert ICA Test» på sandbox og yellow-test, som en vanlig Linux-trust store ikke har. `curl` mot et `.skybert`-navn fra en arbeidsstasjon feiler derfor med exit 60 (`ssl_verify_result` 20) selv om appen svarer; røyktest med `-k`, eller legg CA-en til før en sjekk som skal stole på sertifikatet.
 
-> **Operasjonell antakelse:** Observert fra WSL 2026-10-30 mot beta-SkybertApps på `aks-sandbox-02` og `aks-yellow-test-03`; utstederen på prod-klustrene er ikke sjekket.
+> **Operasjonell antakelse:** Observert fra WSL mot beta-SkybertApps på `aks-sandbox-02` og `aks-yellow-test-03`; utstederen på prod-klustrene er ikke sjekket.
 
 > Kilde: https://docs.sky.fhi.no/workloads/skybertapp/migrate-alpha-to-beta/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/external-dns-private/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/fhinett.sh
 
@@ -103,7 +103,7 @@ Ekstern eksponering går via **Gateway API**, implementert av **Envoy Gateway**:
 
 | Ressurs | Aktivert hvor |
 |---------|---------------|
-| Gateway `helsenett`, `ClientTrafficPolicy` for proxy protocol | Alle tenant-klustere (sandbox, ops-test, green-test/prod, yellow-test/prod, red-test/prod, norsyss) |
+| Gateway `helsenett` med `ClientTrafficPolicy` (PROXY protocol og [TLS-standarder](#tls-standarder-og-clienttrafficpolicy)) | Alle tenant-klustere (sandbox, ops-test, green-test/prod, yellow-test/prod, red-test/prod, norsyss) |
 | GatewayClass `internett` + Gateway `internett` | sandbox, ops-test, green-test/prod og yellow-test/prod — **ikke** red-klusterne eller norsyss |
 | Kun `fhinett` (ingen delte Gatewayer) | `aks-mgmt-01` |
 
@@ -177,6 +177,19 @@ spec:
 
 > Kilde: https://docs.sky.fhi.no/internal/decisions/gatewayapi/ · https://docs.sky.fhi.no/explanations/tools-and-components/ · https://docs.sky.fhi.no/miscellaneous/cluster-networks/ · https://docs.sky.fhi.no/workloads/skybertapp/migrate-alpha-to-beta/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/envoy/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/crossplane/base/compositions/skybertapp-beta.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/skybert-system/base/tenant-admin-clusterroles/core-access-rules.yaml · https://docs.sky.fhi.no/miscellaneous/flambert/ · https://docs.sky.fhi.no/miscellaneous/firewall-openings/ · https://docs.sky.fhi.no/miscellaneous/gatewayapi/
 
+### TLS-standarder og ClientTrafficPolicy
+
+Plattformens `ClientTrafficPolicy` (CTP) på de delte Gatewayene `helsenett` og `internett` og på plattformens `fhinett`-Gateway i `skybert-system` setter TLS 1.3 som laveste versjon og ECDH-kurvene `X25519MLKEM768` (post-kvante), `X25519` og `P-256`. CTP-ene på `helsenett` og `internett` setter også `proxyProtocol.optional: false`. Tenantens egen `fhinett`-Gateway har ingen slik CTP i tenant-basene i infra, med unntak av én pilot-tenant; docs sier at standardene skal gjelde alle.
+
+Trenger en klient eldre TLS (docs nevner eldre Java-klienter, gamle telefoner og spillkonsoller), lager du en egen CTP som peker på `ListenerSet`-en din, aldri på Gatewayen — heller ikke på tenantens egen `fhinett`-Gateway. En CTP på ListenerSet går foran Gateway-policyen for den listeneren, så sett alt eksplisitt:
+
+- `tls.minVersion` og `tls.ecdhCurves` sammen. Setter du bare den ene, fylles den andre ikke inn.
+- `proxyProtocol.optional: false` når ListenerSet-en henger på `helsenett` eller `internett`. Uten den kan du ifølge docs miste innsyn i eksterne klient-IP-er.
+
+Docs beskriver en admission-policy som fyller inn TLS-standardene på tenant-CTP-er uten TLS-innstillinger, setter `proxyProtocol.optional: false` for ListenerSets på de delte Gatewayene (bare når ListenerSet-en finnes idet CTP-en opprettes) og avviser CTP-er som peker på en `Gateway`. Policyen finnes ikke i infra-repoets `main`; eksplisitte verdier gir samme resultat med og uten den. Eksempel på en TLS 1.2-overstyring står i [docs](https://docs.sky.fhi.no/miscellaneous/tls_and_pqc/).
+
+> Kilde: https://docs.sky.fhi.no/miscellaneous/tls_and_pqc/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/envoy/base/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/skybert-system/base/ctp-gateway-fhinett.yaml
+
 ## Nettverkspolicyer
 
 Et farget (color) klusterpar (test + prod) deler samme nettverksregler — test er ment å oppføre seg identisk med prod slik at det ikke blir overraskelser ved promotion.
@@ -218,8 +231,8 @@ Begge røde kluster-overlays inkluderer disse basene. Docs beskriver en forskjel
 
 - **Egress** til spesifikke IP-ranges/porter. **Kun IP/CIDR** støttes (ikke L7/hostname-basert), så tjenester som Microsoft eller GitHub krever store IP-blokker.
 - **Ingress** mellom tenant-namespaces (f.eks. en tjeneste i ett `tn-*`-namespace som skal nå en tjeneste i et annet).
-- **Entra ID-pålogging:** `shared-egress-to-entra` tillater 443/TCP til Entra ID login-ranges for namespaces med labelen `skybert.fhi.no/needs-entra-login=true`. Plattformteamet setter labelen; tenanter setter ikke namespace-labels selv.
-- **API-server:** `shared-egress-to-apiserver` tillater TCP til kube-apiserver for pods med labelen `skybert.fhi.no/needs-apiserver=true` i `tn-*`-namespaces med samme label. Namespace-labelen settes av plattformteamet på forespørsel. Pod-labelen setter du selv i pod-template i GitOps-repoet; Kyverno `restrict-apiserver-pod-label` godtar den bare når den innføres av `flux-reconciler` eller Crossplane, ikke med `kubectl`. SkybertApp har ikke noe felt for pod-labels, så API-server-tilgang på rød krever rå Kubernetes-ressurser.
+- **Entra ID-pålogging:** `shared-egress-to-entra` tillater 443/TCP til Entra ID login-ranges for namespaces med labelen `skybert.fhi.no/needs-entra-login=true`. Plattformteamet setter labelen; tenanter setter ikke namespace-labels selv. Docs krever i tillegg samme label på podene som trenger åpningen. GNP-en i infra velger bare på namespace-labelen, så åpningen gjelder i dag alle pods i namespacet. Sett likevel `needsEntraLogin: true` på SkybertApp ([Networking](skybertapp-crd.md#networking)), eller labelen i pod-template på egne Deployments, StatefulSets, Jobs og CronJobs, slik docs sier.
+- **API-server:** `shared-egress-to-apiserver` tillater TCP til kube-apiserver for pods med labelen `skybert.fhi.no/needs-apiserver=true` i `tn-*`-namespaces med samme label. Namespace-labelen settes av plattformteamet på forespørsel. Pod-labelen settes med `needsApiserver: true` på SkybertApp ([Networking](skybertapp-crd.md#networking)), eller i pod-template på rå workloads i GitOps-repoet; Kyverno `restrict-apiserver-pod-label` godtar den bare når den innføres av `flux-reconciler` eller Crossplane, ikke med `kubectl`.
 - **CloudNativePG:** namespace-labelen `skybert.fhi.no/needs-cnpg=true` aktiverer GNP-ene operatoren og backup trenger — se [Persistence — Rød sone](persistence.md#rød-sone-globalnetworkpolicies).
 
 **Tenant-NetworkPolicies i rød sone:** Native Kubernetes `NetworkPolicy` (`networking.k8s.io/v1`) er forbudt. Tenanter kan opprette **Calico `NetworkPolicy`** (`crd.projectcalico.org/v1`) for å finjustere ingress — kun med `Ingress`-regler og `spec.order` i `[1000, 1200)`: under 1000 avvises av `limit-calico-netpol-order` (alle klustere), 1200 og over av `sub-1200-calico-netpol-in-tenants` (rød). Egress styres kun via GlobalNetworkPolicy fra plattformteamet. Kyverno-policyene står i [Kyverno-policier — Rød sone](kyverno-policies.md#rød-sone--ekstra-policier).

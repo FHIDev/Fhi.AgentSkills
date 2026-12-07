@@ -40,8 +40,8 @@ ditt ansvar; for PostgreSQL gjør [CloudNativePG](#cloudnativepg) akkurat det.
 - **`Delete` vs `Retain`:** velg `Retain` når en utilsiktet `kubectl delete pvc` eller Flux-`prune: true`
   ikke skal være slutten på dataene; en `Released` PV gjenbrukes aldri automatisk og må ryddes manuelt.
 - **Databaser og skrivesensitivt:** ta kontakt med plattformteamet om CloudNativePG, og bruk `default`
-  inntil videre (docs). `cloud-backed-retain-sc` er beta, og `postgres.md` bruker den fortsatt i
-  CNPG-eksempelet — se [CloudNativePG](#cloudnativepg). **Aldri database på `ontap-nas`:** klassen er definert med
+  inntil videre (docs). CNPG-eksempelet i docs bruker også `default`; restore-eksempelet samme sted har
+  fortsatt `cloud-backed-retain-sc`, som er beta. **Aldri database på `ontap-nas`:** klassen er definert med
   `mountOptions: [nfsvers=3, nolock]`, så den gir ingen av konsistensgarantiene en database
   trenger — i verste fall åpner to prosesser samme datakatalog — og CNPG støtter ikke NFS for PGDATA.
 - **Ikke-root på `cloud-backed-*`:** docs kaller klassen blokkvolum, men i podden er den NFSv4.2
@@ -125,12 +125,15 @@ ressurser inngår ikke i tenant-admin-settet.
   `system:serviceaccount:tn-<tenant>:<cluster-navn>`. Kan henge på eksisterende managed identity;
   grensen er 20 per identitet. CNPG lager en ServiceAccount navngitt etter Cluster-en, så en
   restore-cluster trenger **sin egen** credential — ellers feiler recovery med `AADSTS70021`.
-  Opprett den *før* manifestet merges.
+  Opprett den *før* manifestet merges. Alternativet i docs er å erstatte `serviceAccountTemplate`
+  med `spec.serviceAccountName` og gjenbruke tenantens eksisterende ServiceAccount, som allerede er
+  federert; feltet kan ikke endres etter opprettelse. Docs skriver navnet `ai-<tenant>-azure`, men
+  ServiceAccounten i tenant-basene heter `<tenant>-azure`.
 - **Rød sone:** meld private endpoint-adressen på `#ext-fhi-skybert` (trenger egress-regel) og be
   om namespace-labelene `skybert.fhi.no/needs-cnpg` og `skybert.fhi.no/needs-entra-login` i samme
   henvendelse. Se [Rød sone](#rød-sone-globalnetworkpolicies) under.
 
-> Kilde: https://docs.sky.fhi.no/persistence/postgres/
+> Kilde: https://docs.sky.fhi.no/persistence/postgres/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/tenants/exempl/base/serviceaccount.yaml
 
 ### Minimal produksjonsrettet Cluster
 
@@ -149,10 +152,10 @@ spec:
       owner: app
   storage:
     size: 20Gi
-    storageClass: cloud-backed-retain-sc
+    storageClass: default
   walStorage:                     # fullt PGDATA-volum tar databasen ned
     size: 10Gi
-    storageClass: cloud-backed-retain-sc
+    storageClass: default
   # Begge kreves for Workload Identity — ingen av dem virker alene:
   inheritedMetadata:
     labels:
@@ -175,11 +178,10 @@ spec:
     limits: { memory: 1Gi }
 ```
 
-> **Operasjonell antakelse:** Eksempelet er ikke verifisert mot funnet om
-> [ikke-root på `cloud-backed-*`](#storageclasses). CNPG kjører PostgreSQL som ikke-root (uid 26)
-> og er avhengig av `fsGroup`, så `initdb` kan feile på PGDATA. Verifiser i sandbox eller test før
-> klassen brukes i prod, og meld på `#ext-fhi-skybert` hvis den feiler. `cloud-backed-retain-sc` er
-> i tillegg beta (se [StorageClasses](#storageclasses)).
+> **Operasjonell antakelse:** CNPG på `default` er prøvd på `aks-green-test-02` (se
+> [StorageClasses](#storageclasses)). `cloud-backed-*` er ikke prøvd med CNPG: klassen ignorerer
+> `fsGroup` (se [ikke-root på `cloud-backed-*`](#storageclasses)), og CNPG kjører PostgreSQL som
+> ikke-root (uid 26), så `initdb` kan feile på PGDATA.
 
 Operatoren lager tre Services: `pg-rw` (skriving, følger primary gjennom failover), `pg-ro`
 (lesing fra replikaer), `pg-r` (hvilken som helst instans). En failover dropper eksisterende
