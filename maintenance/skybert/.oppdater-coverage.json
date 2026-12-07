@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T08:05:00Z",
+  "generatedAt": "2026-12-07T08:41:07Z",
   "docsCommit": "10ed64c879da9a961651c49366b936277ba43fcb",
-  "skillContentHash": "87bbbfdb2430763b79f75f73c4cb8797a6b99414cbdaa3727b4050c50ab29f86",
+  "skillContentHash": "af993945716d21d12d9d6b75c9f27002e4632fd4ed1dac72180021d18c53a3ca",
   "pages": [
     {
       "path": "docs/auth/index.md",

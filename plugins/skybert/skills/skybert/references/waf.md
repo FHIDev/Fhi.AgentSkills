@@ -10,7 +10,7 @@ Kildene bekrefter konfigurasjon, ikke en fungerende ende-til-ende WAF. README fo
 
 ## Plattformens policier
 
-Alle kluster-overlays inkluderer `policies-waf`, og Envoy Gateway er installert på alle klustere. Dette betyr ikke at alle har en tilgjengelig WAF-tjeneste.
+Alle kluster-overlays inkluderer `policies-waf`, og Envoy Gateway er installert på tenant-klusterne. Dette betyr ikke at alle har en tilgjengelig WAF-tjeneste.
 
 | Policy | Virkning |
 |---|---|

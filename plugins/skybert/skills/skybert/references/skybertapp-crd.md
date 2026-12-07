@@ -21,7 +21,7 @@ apiVersion: skybert-beta.fhi.no/v1beta1
 kind: SkybertApp
 ```
 
-Namespaced Crossplane XRD (`skybertapps.skybert-beta.fhi.no`), servert på alle klustere og eneste XRD i `infra/crossplane/base/xrds/`. Alpha (`skybert.fhi.no/v1alpha1`) og WebApp (`skybert.fhi.no/v1`) har ingen XRD; konvertering står i [Beta (Gateway API)](#beta-gateway-api) og [Legacy](legacy-webapp-csi.md).
+Namespaced Crossplane XRD (`skybertapps.skybert-beta.fhi.no`), servert på tenant-klusterne og eneste XRD i `infra/crossplane/base/xrds/`. Alpha (`skybert.fhi.no/v1alpha1`) og WebApp (`skybert.fhi.no/v1`) har ingen XRD; konvertering står i [Beta (Gateway API)](#beta-gateway-api) og [Legacy](legacy-webapp-csi.md).
 
 > Kilde: https://docs.sky.fhi.no/workloads/skybertapp/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/crossplane/base/xrds/
 

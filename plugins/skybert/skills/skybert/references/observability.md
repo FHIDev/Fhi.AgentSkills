@@ -1,6 +1,6 @@
 # Observability
 
-Hvert kluster kjører sin egen, komplette LGTM-stack: **Loki** (logger), **Mimir** (metrics) og **Grafana** (UI). **Tempo** (traces) er ikke bekreftet som tilgjengelig tenant-tjeneste — se [Tracing med Tempo](#tracing-med-tempo). **Alloy** kjører som DaemonSet på hvert kluster, samler logger og metrics og skriver dem til Loki og Mimir i samme kluster — det finnes ingen sentral ingestion på tvers av klustere. Grafana er inngangspunktet: Explore, Logs Drilldown, dashboards og alerts.
+Hvert tenant-kluster kjører sin egen, komplette LGTM-stack: **Loki** (logger), **Mimir** (metrics) og **Grafana** (UI). **Tempo** (traces) er ikke bekreftet som tilgjengelig tenant-tjeneste — se [Tracing med Tempo](#tracing-med-tempo). **Alloy** kjører som DaemonSet på hvert kluster, samler logger og metrics og skriver dem til Loki og Mimir i samme kluster — det finnes ingen sentral ingestion på tvers av klustere. Grafana er inngangspunktet: Explore, Logs Drilldown, dashboards og alerts.
 
 > Kilde: https://docs.sky.fhi.no/observability/ · https://docs.sky.fhi.no/internal/observability/alloy/
 
@@ -119,7 +119,7 @@ Distribuert tracing via **Tempo** er ikke bekreftet som tilgjengelig tenant-tjen
 
 ## Grafana
 
-Hvert kluster har sin egen Grafana-instans, eksponert via plattformens `fhinett`-Gateway i `skybert-system` på klusterets `.skybert`-sone (se [Fhinett-hostnavn](hostnames-and-networking.md#fhinett-hostnavn-beta)). Ops-test og Norsyss deler sone med sandbox og gul prod og har derfor `ops`/`norsyss` i navnet:
+Hvert tenant-kluster har sin egen Grafana-instans, eksponert via plattformens `fhinett`-Gateway i `skybert-system` på klusterets `.skybert`-sone (se [Fhinett-hostnavn](hostnames-and-networking.md#fhinett-hostnavn-beta)). Ops-test og Norsyss deler sone med sandbox og gul prod og har derfor `ops`/`norsyss` i navnet:
 
 | Kluster | Grafana-URL |
 |---------|-------------|
@@ -193,7 +193,7 @@ data:
 **Atferd og begrensninger:**
 - **Resync hvert 5. minutt** — overskriver manuelle endringer gjort i Grafana-UI. Vil du redigere kun i UI, fjern ConfigMap (men da mister du GitOps-backup).
 - **Ingen auto-sletting** — sletting av ConfigMap (eller fjerning av label) fjerner ikke dashboardet i Grafana. Slett/omdøp manuelt i UI.
-- **Maks `data.json`: 900 000 bytes** (Kubernetes-ressursgrense). Større payloads avvises ved validering. Kontakt `#ext-fhi-skybert` ved behov.
+- **Maks `data.json`: 900 000 bytes** (syncerens grense). Større payloads avvises ved validering. Kontakt `#ext-fhi-skybert` ved behov.
 - **Metrics i Mimir:** `syncer_dashboard_configmaps` og `syncer_malformed_dashboard_configmaps` (oppdateres hvert minutt).
 
 > Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/grafana/base/dashboard-syncer.yaml

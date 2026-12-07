@@ -21,11 +21,11 @@ også for én navngitt klasse. Dette er forventet liste:
 | `unbacked-sc` | `wyvern.csi.azure.com` | Delete | RWO | Beta | Block-volum kun på Azure Local-klusteret, ingen cloud-kopi |
 | `unbacked-retain-sc` | `wyvern.csi.azure.com` | Retain | RWO | Beta | Samme med Retain |
 | `default` | `disk.csi.akshci.com` | Delete | RWO | Produksjon | Node-lokal disk. Kluster-default, og den svakeste av disse |
-| `disk-retain` | `disk.csi.akshci.com` | Retain | RWO | Ikke oppgitt | Samme driver som `default`, men PV-en overlever PVC-en. Finnes på alle klustere |
+| `disk-retain` | `disk.csi.akshci.com` | Retain | RWO | Ikke oppgitt | Samme driver som `default`, men PV-en overlever PVC-en. Finnes på alle tenant-klustere |
 | `ontap-nas` | `csi.trident.netapp.io` | Delete | RWX | Produksjon | NFSv3 på NetApp ONTAP. Delte filer på tvers av pods |
 | `blob-fuse` | `blob.csi.azure.com` | Delete | RWX | Ikke anbefalt for kritiske data | Azure Blob montert som filsystem. Klassen ligger bare i infra-overlayene for `aks-sandbox-02`, `aks-ops-test-02`, `aks-green-test-02` og `aks-yellow-prod-02` — se advarsel under |
 
-All persistent lagring regnes som ustabil og uten automatisk backup. `default` er lokal nodelagring og `ontap-nas` ligger på NHNs NetApp; `cloud-backed-*` og `unbacked-*` er under beta-testing, og docs anbefaler ingen av dem som startpunkt.
+All persistent lagring regnes som ustabil og uten automatisk backup. `default` er lokal nodelagring og `ontap-nas` ligger på NHNs NetApp; `cloud-backed-*` og `unbacked-*` er under beta-testing. Lagringstabellen i docs merker likevel `cloud-backed-sc` som startpunkt for volumer; for databaser anbefaler samme side `default`.
 
 > **Operasjonell antakelse:** `aks-green-test-02` har ikke `unbacked-sc`: PVC-en ble
 > stående `Pending` med `storageclass.storage.k8s.io "unbacked-sc" not found`. `default` fantes, og
@@ -89,7 +89,7 @@ hosted outside Kubernetes for now». Persistence-sidene er mer spesifikke og leg
 ## CloudNativePG
 
 Operatoren (`cnpg-system`, CloudNativePG 1.30.0 via chart `cloudnative-pg` 0.29.0) og
-barman-cloud-pluginen (`plugin-barman-cloud` v0.14.0 via chart 0.7.1) er utrullet på alle klustere
+barman-cloud-pluginen (`plugin-barman-cloud` v0.14.0 via chart 0.7.1) er utrullet på tenant-klusterne
 som Flux-Kustomization `cloudnative-pg` med `dependsOn: crds` og `cert-manager` (pluginen trenger
 cert-manager for sitt CNPG-I mTLS-oppsett). CRD-ene forvaltes separat i `crds/` (`crds.create:
 false`). Operatoren ser alle namespaces, så en `Cluster` i `tn-<tenant>` rekonsileres uten videre.
@@ -125,15 +125,18 @@ ressurser inngår ikke i tenant-admin-settet.
   `system:serviceaccount:tn-<tenant>:<cluster-navn>`. Kan henge på eksisterende managed identity;
   grensen er 20 per identitet. CNPG lager en ServiceAccount navngitt etter Cluster-en, så en
   restore-cluster trenger **sin egen** credential — ellers feiler recovery med `AADSTS70021`.
-  Opprett den *før* manifestet merges. Alternativet i docs er å erstatte `serviceAccountTemplate`
-  med `spec.serviceAccountName` og gjenbruke tenantens eksisterende ServiceAccount, som allerede er
-  federert; feltet kan ikke endres etter opprettelse. Docs skriver navnet `ai-<tenant>-azure`, men
-  ServiceAccounten i tenant-basene heter `<tenant>-azure`.
+  Opprett den *før* manifestet merges.
+- **Alternativ: eksisterende ServiceAccount.** Docs' alternativ er å erstatte
+  `serviceAccountTemplate` med `spec.serviceAccountName` og gjenbruke tenantens ServiceAccount, som
+  allerede er federert. Feltene utelukker hverandre, og `serviceAccountName` kan ikke endres etter
+  opprettelse. Sjekk navnet i namespacet: docs skriver `ai-<tenant>-azure`, men ServiceAccounten i
+  tenant-basene heter `<tenant>-azure`. Behold labelen `azure.workload.identity/use: "true"`, og gi
+  identiteten bak ServiceAccounten rollen på backup-containeren.
 - **Rød sone:** meld private endpoint-adressen på `#ext-fhi-skybert` (trenger egress-regel) og be
   om namespace-labelene `skybert.fhi.no/needs-cnpg` og `skybert.fhi.no/needs-entra-login` i samme
   henvendelse. Se [Rød sone](#rød-sone-globalnetworkpolicies) under.
 
-> Kilde: https://docs.sky.fhi.no/persistence/postgres/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/tenants/exempl/base/serviceaccount.yaml
+> Kilde: https://docs.sky.fhi.no/persistence/postgres/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/tenants/exempl/base/serviceaccount.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/crds/base/
 
 ### Minimal produksjonsrettet Cluster
 

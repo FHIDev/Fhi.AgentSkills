@@ -68,7 +68,7 @@ GitOps-repoet leveres med tre miljømapper. Hver mappe pakkes til sitt eget OCI-
 
 Utover disse finnes `aks-sandbox-02` (alle farger), `aks-norsyss-prod-02` (eget prod-kluster for Norsyss utenfor fargelanene, med samme RBAC-miljølabel `yellow-prod` som gul prod) og `aks-ops-test-02` (test-/utviklingskluster; hoster også tenanter).
 
-Alle klustere kjører samme Kyverno-grunnpolicyer (`policies-green`); prod-klustrene har i tillegg `policies-prod` (blokkerer runtime-kommandoer) og rød sone `policies-red`. Rød sone forbyr native `NetworkPolicy`; Calico `NetworkPolicy` tillates med `spec.order` i `[1000, 1200)`. Se [Kyverno-policier](references/kyverno-policies.md) og [Rød sone](references/hostnames-and-networking.md#rød-sone). Full klusterliste med subscription-ID-er: [kubectl-tilgang](references/kubectl-access.md#tilgjengelige-klustere).
+Alle klustere kjører samme Kyverno-grunnpolicyer (`policies-green`); tenant-klustrene i prod har i tillegg `policies-prod` (blokkerer runtime-kommandoer) og rød sone `policies-red`. Rød sone forbyr native `NetworkPolicy`; Calico `NetworkPolicy` tillates med `spec.order` i `[1000, 1200)`. Se [Kyverno-policier](references/kyverno-policies.md) og [Rød sone](references/hostnames-and-networking.md#rød-sone). Full klusterliste med subscription-ID-er: [kubectl-tilgang](references/kubectl-access.md#tilgjengelige-klustere).
 
 > Kilde: https://docs.sky.fhi.no/get-started/blaloypa/ · https://docs.sky.fhi.no/build/environments/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/clusters.sh
 
@@ -78,7 +78,7 @@ Alle klustere kjører samme Kyverno-grunnpolicyer (`policies-green`); prod-klust
 
 *Organisatorisk:* en utpekt **tenant owner** (typisk produkteier/domeneeier) som er ansvarlig for brukeradministrasjon, kostnader, sikkerhet, tilgjengelighet, dataklassifisering, applikasjons-ROS og vurdering av DPIA-behov etter [plattformens DPIA-veiledning](https://docs.sky.fhi.no/legal/dpia/). Plattformens egen ROS kan refereres for infrastruktur, nettverk og secrets management.
 
-*Applikasjon:* kjører på Linux (språk og rammeverk er valgfritt), har Dockerfile og en CI-pipeline som bygger og pusher image (plattformen federerer pipelinen mot registeret). Imaget skal følge FHI-retningslinjen for container images (Trivy-scanning, immutable tags, minimalt prod-image) — se [Container images](references/container-images.md). Azure-subscriptions for Key Vault o.l. er teamets ansvar (anbefalt: én for test, én for prod). Database: Azure managed, NHN Moderne Etatsplattform eller CloudNativePG i klusteret — se [Persistence](references/persistence.md). Rød data krever komplett liste over eksterne tjenester appen når, med risikovurdering.
+*Applikasjon:* kjører på Linux (språk og rammeverk er valgfritt), har Dockerfile og en CI-pipeline som bygger og pusher image (plattformen federerer pipelinen mot registeret). FHI har et utkast til retningslinje for container images (Trivy-scanning, immutable tags, minimalt prod-image); bruk det som råd — se [Container images](references/container-images.md). Azure-subscriptions for Key Vault o.l. er teamets ansvar (anbefalt: én for test, én for prod). Database: Azure managed, NHN Moderne Etatsplattform eller CloudNativePG i klusteret — se [Persistence](references/persistence.md). Rød data krever komplett liste over eksterne tjenester appen når, med risikovurdering.
 
 *Teknisk:* GitHub-organisasjon FHIDev; tilgangspakke via MyAccess; PIM for prod og `aks-red-test-02` — se [kubectl-tilgang](references/kubectl-access.md#pim-privileged-identity-management).
 
@@ -177,13 +177,13 @@ Full feltreferanse: [SkybertApp CRD](references/skybertapp-crd.md). Rå manifest
 
 ## Ingress og nettverk
 
-TLS og DNS opprettes automatisk fra `hostname`. `SkybertApp` genererer `ListenerSet` + `HTTPRoute` mot Envoy Gateway, som kjører på alle klustere. Nye `Ingress`-ressurser avvises i `tn-*`; eksisterende kan endres og slettes. Hver tenant har en egen Gateway `fhinett` i namespacet (interne `*.skybert`-navn); `helsenett` og `internett` er delte, og rød og Norsyss har ingen `internett`. Rød sone: default deny egress, DNS og intern namespace-trafikk åpen, egress-unntak via plattformteamet. Alt om domener, issuere, Gateway API og nettverkspolicyer: [Hostnavn og nettverk](references/hostnames-and-networking.md).
+TLS og DNS opprettes automatisk fra `hostname`. `SkybertApp` genererer `ListenerSet` + `HTTPRoute` mot Envoy Gateway, som kjører på tenant-klusterne. Nye `Ingress`-ressurser avvises i `tn-*`; eksisterende kan endres og slettes. Hver tenant har en egen Gateway `fhinett` i namespacet (interne `*.skybert`-navn); `helsenett` og `internett` er delte, og rød og Norsyss har ingen `internett`. Rød sone: default deny egress, DNS og intern namespace-trafikk åpen, egress-unntak via plattformteamet. Alt om domener, issuere, Gateway API og nettverkspolicyer: [Hostnavn og nettverk](references/hostnames-and-networking.md).
 
 > Kilde: https://docs.sky.fhi.no/workloads/skybertapp/references/skybertapp/ · https://docs.sky.fhi.no/workloads/skybertapp/migrate-alpha-to-beta/ · https://docs.sky.fhi.no/build/environments/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/envoy/
 
 ## Persistence
 
-Tre likestilte databasealternativer: Azure managed, NHN Moderne Etatsplattform, eller PostgreSQL i klusteret med CloudNativePG (støttet på alle klustere; teamet eier backup-konto og restore-test). CNPG har innebygd backup med WAL-arkivering via barman-cloud-pluginen, som er utrullet på alle klustere; les [Backup](references/persistence.md#backup) før en egen `pg_dump`-CronJob. Ingen av StorageClassene gir backup eller snapshots, bare `default` og `ontap-nas` er produksjonsklasser i docs (`cloud-backed-*` og `unbacked-*` er beta), og hvilke som finnes varierer per kluster. `ontap-nas` (NFS) skal aldri brukes til databaser. Se [Persistence og CloudNativePG](references/persistence.md).
+Tre likestilte databasealternativer: Azure managed, NHN Moderne Etatsplattform, eller PostgreSQL i klusteret med CloudNativePG (støttet på tenant-klusterne; teamet eier backup-konto og restore-test). CNPG har innebygd backup med WAL-arkivering via barman-cloud-pluginen; les [Backup](references/persistence.md#backup) før en egen `pg_dump`-CronJob. Ingen av StorageClassene gir backup eller snapshots, bare `default` og `ontap-nas` er produksjonsklasser i docs (`cloud-backed-*` og `unbacked-*` er beta), og hvilke som finnes varierer per kluster. `ontap-nas` (NFS) skal aldri brukes til databaser. Se [Persistence og CloudNativePG](references/persistence.md).
 
 > Kilde: https://docs.sky.fhi.no/persistence/storage/ · https://docs.sky.fhi.no/persistence/databases/ · https://docs.sky.fhi.no/persistence/postgres/
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 3,
-  "updatedAt": "2026-12-07T08:05:00Z",
+  "updatedAt": "2026-12-07T08:41:07Z",
   "mode": "github",
   "lastFullscanDate": "2026-12-07",
   "sistVerifisert": "2026-12-07",
@@ -133,8 +133,8 @@
       "status": "deferred",
       "category": "VURDER",
       "target": "SKILL.md; references/observability.md",
-      "source": "docs/get-started/blaloypa.md, observability/grafana.md mot infra scripts/lib/clusters.sh og infra/grafana/<kluster>/",
-      "summary": "Gjenstår: blaloypa.md og observability/grafana.md bruker klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); grafana.md viser grafana-02.green.skybert for grønn prod (infra: grafana-03). build/flux-dashboard.md er rettet og viser samme .skybert-adresser som infra. Skillen følger infra (konfliktregelen). Revurderes når docs er samstemt.",
+      "source": "docs/get-started/blaloypa.md, get-started/sk8-cli.md, observability/grafana.md mot infra scripts/lib/clusters.sh og infra/grafana/<kluster>/",
+      "summary": "Gjenstår: blaloypa.md, observability/grafana.md og et eksempel i sk8-cli.md bruker klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); grafana.md viser grafana-02.green.skybert for grønn prod (infra: grafana-03). build/flux-dashboard.md er rettet og viser samme .skybert-adresser som infra. Skillen følger infra (konfliktregelen). Revurderes når docs er samstemt.",
       "firstSeen": "2026-09-30",
       "lastSeen": "2026-12-07"
     },

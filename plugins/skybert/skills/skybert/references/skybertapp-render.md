@@ -81,7 +81,7 @@ og render resultatet.
 **Stol på:**
 - Hvilke Kinds som genereres og hvilke betingelser som trigger dem
 - Navnemønstre (`<name>-deployment`, `<vault-lowercase>-secret-<i>-<name>` osv.)
-- Field values som kommer fra XR-et eller XRD-defaults
+- Feltverdier fra XR-et og fallbackverdiene compositionen selv setter. Kommandoen over sender ikke `xrd.yaml` til render, så en XRD-default som compositionen ikke gjentar, vises ikke
 - Issuer-valg etter compositionens tekstsøk i hostname; se [Networking](skybertapp-crd.md#networking)
 - `status.labelSelector` på composite-echoen — den utledes rent fra navnet (`skybert-beta.fhi.no/skybertapp=<name>`)
 
