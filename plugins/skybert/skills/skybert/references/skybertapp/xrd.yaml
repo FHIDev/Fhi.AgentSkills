@@ -279,6 +279,25 @@ spec:
                 enum: ["fhinett", "helsenett", "internett"]
                 default: "fhinett"
 
+              needsApiserver:
+                description: |
+                  For red clusters only: Opt this app's pods into shared
+                  kube-apiserver egress by setting
+                  skybert.fhi.no/needs-apiserver=true on the pod template.
+                  The tenant namespace must also carry that label
+                  (platform-owned).
+                type: boolean
+                default: false
+
+              needsEntraLogin:
+                description: |
+                  For red clusters only: Opt this app's pods into shared Entra ID
+                  egress by setting skybert.fhi.no/needs-entra-login=true on the 
+                  pod template. The tenant namespace must also carry that label 
+                  (platform-owned).
+                type: boolean
+                default: false
+
               # ============================================
               # CONFIGURATION
               # ============================================

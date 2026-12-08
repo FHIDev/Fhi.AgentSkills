@@ -21,11 +21,11 @@ også for én navngitt klasse. Dette er forventet liste:
 | `unbacked-sc` | `wyvern.csi.azure.com` | Delete | RWO | Beta | Block-volum kun på Azure Local-klusteret, ingen cloud-kopi |
 | `unbacked-retain-sc` | `wyvern.csi.azure.com` | Retain | RWO | Beta | Samme med Retain |
 | `default` | `disk.csi.akshci.com` | Delete | RWO | Produksjon | Node-lokal disk. Kluster-default, og den svakeste av disse |
-| `disk-retain` | `disk.csi.akshci.com` | Retain | RWO | Ikke oppgitt | Samme driver som `default`, men PV-en overlever PVC-en. Finnes på alle klustere |
+| `disk-retain` | `disk.csi.akshci.com` | Retain | RWO | Ikke oppgitt | Samme driver som `default`, men PV-en overlever PVC-en. Finnes på alle tenant-klustere |
 | `ontap-nas` | `csi.trident.netapp.io` | Delete | RWX | Produksjon | NFSv3 på NetApp ONTAP. Delte filer på tvers av pods |
 | `blob-fuse` | `blob.csi.azure.com` | Delete | RWX | Ikke anbefalt for kritiske data | Azure Blob montert som filsystem. Klassen ligger bare i infra-overlayene for `aks-sandbox-02`, `aks-ops-test-02`, `aks-green-test-02` og `aks-yellow-prod-02` — se advarsel under |
 
-All persistent lagring regnes som ustabil og uten automatisk backup. `default` er lokal nodelagring og `ontap-nas` ligger på NHNs NetApp; `cloud-backed-*` og `unbacked-*` er under beta-testing, og docs anbefaler ingen av dem som startpunkt.
+All persistent lagring regnes som ustabil og uten automatisk backup. `default` er lokal nodelagring og `ontap-nas` ligger på NHNs NetApp; `cloud-backed-*` og `unbacked-*` er under beta-testing. Lagringstabellen i docs merker likevel `cloud-backed-sc` som startpunkt for volumer; for databaser anbefaler samme side `default`.
 
 > **Operasjonell antakelse:** `aks-green-test-02` har ikke `unbacked-sc`: PVC-en ble
 > stående `Pending` med `storageclass.storage.k8s.io "unbacked-sc" not found`. `default` fantes, og
@@ -40,8 +40,8 @@ ditt ansvar; for PostgreSQL gjør [CloudNativePG](#cloudnativepg) akkurat det.
 - **`Delete` vs `Retain`:** velg `Retain` når en utilsiktet `kubectl delete pvc` eller Flux-`prune: true`
   ikke skal være slutten på dataene; en `Released` PV gjenbrukes aldri automatisk og må ryddes manuelt.
 - **Databaser og skrivesensitivt:** ta kontakt med plattformteamet om CloudNativePG, og bruk `default`
-  inntil videre (docs). `cloud-backed-retain-sc` er beta, og `postgres.md` bruker den fortsatt i
-  CNPG-eksempelet — se [CloudNativePG](#cloudnativepg). **Aldri database på `ontap-nas`:** klassen er definert med
+  inntil videre (docs). CNPG-eksempelet i docs bruker også `default`; restore-eksempelet samme sted har
+  fortsatt `cloud-backed-retain-sc`, som er beta. **Aldri database på `ontap-nas`:** klassen er definert med
   `mountOptions: [nfsvers=3, nolock]`, så den gir ingen av konsistensgarantiene en database
   trenger — i verste fall åpner to prosesser samme datakatalog — og CNPG støtter ikke NFS for PGDATA.
 - **Ikke-root på `cloud-backed-*`:** docs kaller klassen blokkvolum, men i podden er den NFSv4.2
@@ -89,7 +89,7 @@ hosted outside Kubernetes for now». Persistence-sidene er mer spesifikke og leg
 ## CloudNativePG
 
 Operatoren (`cnpg-system`, CloudNativePG 1.30.0 via chart `cloudnative-pg` 0.29.0) og
-barman-cloud-pluginen (`plugin-barman-cloud` v0.14.0 via chart 0.7.1) er utrullet på alle klustere
+barman-cloud-pluginen (`plugin-barman-cloud` v0.14.0 via chart 0.7.1) er utrullet på tenant-klusterne
 som Flux-Kustomization `cloudnative-pg` med `dependsOn: crds` og `cert-manager` (pluginen trenger
 cert-manager for sitt CNPG-I mTLS-oppsett). CRD-ene forvaltes separat i `crds/` (`crds.create:
 false`). Operatoren ser alle namespaces, så en `Cluster` i `tn-<tenant>` rekonsileres uten videre.
@@ -126,11 +126,17 @@ ressurser inngår ikke i tenant-admin-settet.
   grensen er 20 per identitet. CNPG lager en ServiceAccount navngitt etter Cluster-en, så en
   restore-cluster trenger **sin egen** credential — ellers feiler recovery med `AADSTS70021`.
   Opprett den *før* manifestet merges.
+- **Alternativ: eksisterende ServiceAccount.** Docs' alternativ er å erstatte
+  `serviceAccountTemplate` med `spec.serviceAccountName` og gjenbruke tenantens ServiceAccount, som
+  allerede er federert. Feltene utelukker hverandre, og `serviceAccountName` kan ikke endres etter
+  opprettelse. Sjekk navnet i namespacet: docs skriver `ai-<tenant>-azure`, men ServiceAccounten i
+  tenant-basene heter `<tenant>-azure`. Behold labelen `azure.workload.identity/use: "true"`, og gi
+  identiteten bak ServiceAccounten rollen på backup-containeren.
 - **Rød sone:** meld private endpoint-adressen på `#ext-fhi-skybert` (trenger egress-regel) og be
   om namespace-labelene `skybert.fhi.no/needs-cnpg` og `skybert.fhi.no/needs-entra-login` i samme
   henvendelse. Se [Rød sone](#rød-sone-globalnetworkpolicies) under.
 
-> Kilde: https://docs.sky.fhi.no/persistence/postgres/
+> Kilde: https://docs.sky.fhi.no/persistence/postgres/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/tenants/exempl/base/serviceaccount.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/crds/base/
 
 ### Minimal produksjonsrettet Cluster
 
@@ -149,10 +155,10 @@ spec:
       owner: app
   storage:
     size: 20Gi
-    storageClass: cloud-backed-retain-sc
+    storageClass: default
   walStorage:                     # fullt PGDATA-volum tar databasen ned
     size: 10Gi
-    storageClass: cloud-backed-retain-sc
+    storageClass: default
   # Begge kreves for Workload Identity — ingen av dem virker alene:
   inheritedMetadata:
     labels:
@@ -175,11 +181,10 @@ spec:
     limits: { memory: 1Gi }
 ```
 
-> **Operasjonell antakelse:** Eksempelet er ikke verifisert mot funnet om
-> [ikke-root på `cloud-backed-*`](#storageclasses). CNPG kjører PostgreSQL som ikke-root (uid 26)
-> og er avhengig av `fsGroup`, så `initdb` kan feile på PGDATA. Verifiser i sandbox eller test før
-> klassen brukes i prod, og meld på `#ext-fhi-skybert` hvis den feiler. `cloud-backed-retain-sc` er
-> i tillegg beta (se [StorageClasses](#storageclasses)).
+> **Operasjonell antakelse:** CNPG på `default` er prøvd på `aks-green-test-02` (se
+> [StorageClasses](#storageclasses)). `cloud-backed-*` er ikke prøvd med CNPG: klassen ignorerer
+> `fsGroup` (se [ikke-root på `cloud-backed-*`](#storageclasses)), og CNPG kjører PostgreSQL som
+> ikke-root (uid 26), så `initdb` kan feile på PGDATA.
 
 Operatoren lager tre Services: `pg-rw` (skriving, følger primary gjennom failover), `pg-ro`
 (lesing fra replikaer), `pg-r` (hvilken som helst instans). En failover dropper eksisterende

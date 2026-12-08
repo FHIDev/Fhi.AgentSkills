@@ -20,8 +20,8 @@ Klusterliste og tilkobling: [kubectl-access](kubectl-access.md#tilgjengelige-klu
 | GitOps | Flux v2 (Flux Operator) | Deklarativ konfigurasjon |
 | Infrastruktur som kode | Crossplane | CRD-er (SkybertApp) |
 | Policy | Kyverno | Sikkerhetshåndhevelse — se [Kyverno-policier](kyverno-policies.md) |
-| Ressursanbefalinger | Goldilocks + VPA (recommend-only, alle klustere) | Se [Ressursanbefalinger](kyverno-policies.md#ressursanbefalinger-goldilocks--vpa) |
-| Database | CloudNativePG + plugin-barman-cloud (alle klustere) | Se [Persistence](persistence.md#cloudnativepg) |
+| Ressursanbefalinger | Goldilocks + VPA (recommend-only, tenant-klusterne) | Se [Ressursanbefalinger](kyverno-policies.md#ressursanbefalinger-goldilocks--vpa) |
+| Database | CloudNativePG + plugin-barman-cloud (tenant-klusterne) | Se [Persistence](persistence.md#cloudnativepg) |
 | Cloud | Azure | Underliggende infrastruktur |
 | Git | GitHub (FHIDev org) | Kildekode og CI/CD |
 | Container registry | Azure Container Registry (`crfhiskybert.azurecr.io`) | Image- og GitOps-artifact-lagring |
@@ -37,11 +37,11 @@ De fleste team trenger bare Git/GitOps, SkybertApp og Grafana i starten. Andre k
 | Flux | GitOps-motoren som applyer tenantens manifester. Tenant-admin kan bruke Flux `Kustomization`, notifications (`Alert`/`Provider`) og Flux Web UI innen eget namespace. |
 | External Secrets | Synker Azure Key Vault-secrets til Kubernetes `Secret`. SkybertApp oppretter `ExternalSecret`/`SecretStore` automatisk ved inline secrets. |
 | cert-manager | Utsteder og fornyer TLS-sertifikater. Automatisk for SkybertApp-hostnames; avanserte oppsett kan bruke `Certificate`/`Issuer`. |
-| Envoy Gateway / Gateway API | Kjører på alle klustere. Hver tenant har en egen `fhinett`-Gateway i namespacet; `helsenett` og `internett` er delte. Tenanter bruker `ListenerSet` og `HTTPRoute` i eget namespace. SkybertApp rendrer `ListenerSet` + `HTTPRoute`. Se [Hostnavn og nettverk](hostnames-and-networking.md). |
+| Envoy Gateway / Gateway API | Kjører på tenant-klusterne. Hver tenant har en egen `fhinett`-Gateway i namespacet; `helsenett` og `internett` er delte. Tenanter bruker `ListenerSet` og `HTTPRoute` i eget namespace. SkybertApp rendrer `ListenerSet` + `HTTPRoute`. Se [Hostnavn og nettverk](hostnames-and-networking.md). |
 | External DNS | Oppretter DNS-records for hostnames. Vanligvis usynlig. |
 | Kyverno | Policy engine. Tenanter kan lese `PolicyReport`, men ikke endre cluster-policyer. |
 | Goldilocks / VPA | Recommend-only; anbefalingene leses i Grafana. Se [Kyverno-policier](kyverno-policies.md#ressursanbefalinger-goldilocks--vpa). |
-| CloudNativePG | PostgreSQL-operator på alle klustere; tenanten administrerer namespaced CNPG- og barman-ressurser selv. Se [Persistence](persistence.md#cloudnativepg). |
+| CloudNativePG | PostgreSQL-operator på tenant-klusterne; tenanten administrerer namespaced CNPG- og barman-ressurser selv. Se [Persistence](persistence.md#cloudnativepg). |
 | Grafana, Loki, Mimir, Alloy | Observability-stakk. Grafana er brukerflaten; Alloy samler telemetri. Se [Observability](observability.md). |
 | Workload Identity | Passordløs Azure-autentisering. Automatisk for SkybertApp, via label for raw Deployments. Se [Sikkerhet](security.md#azure-workload-identity). |
 
@@ -84,7 +84,7 @@ Flux støtter HelmRepositories og HelmReleases, men plattformen anbefaler dem ik
 
 ## Crossplane
 
-SkybertApp er én Crossplane CompositeResourceDefinition (XRD), `skybert-beta.fhi.no/v1beta1` (`skybertapp-beta.yaml`), med en Composition i pipeline-modus (`function-go-templating`). Begge ligger i `infra/crossplane/base/` og finnes på alle klustere; se [SkybertApp CRD](skybertapp-crd.md). Tenanter bruker SkybertApp, ikke Crossplane direkte. Manifester med `skybert.fhi.no/v1alpha1` eller WebApp: se [Legacy](legacy-webapp-csi.md).
+SkybertApp er én Crossplane CompositeResourceDefinition (XRD), `skybert-beta.fhi.no/v1beta1` (`skybertapp-beta.yaml`), med en Composition i pipeline-modus (`function-go-templating`). Begge ligger i `infra/crossplane/base/` og finnes på tenant-klusterne; se [SkybertApp CRD](skybertapp-crd.md). Tenanter bruker SkybertApp, ikke Crossplane direkte. Manifester med `skybert.fhi.no/v1alpha1` eller WebApp: se [Legacy](legacy-webapp-csi.md).
 
 > Kilde: https://docs.sky.fhi.no/explanations/tools-and-components/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/crossplane/base/
 

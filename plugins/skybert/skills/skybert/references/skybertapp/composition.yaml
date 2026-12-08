@@ -49,6 +49,12 @@ spec:
                   skybert-beta.fhi.no/skybertapp: {{ $name }}
                   app: {{ $name }}
                   azure.workload.identity/use: "true"
+                  {{- if $spec.needsApiserver }}
+                  skybert.fhi.no/needs-apiserver: "true"
+                  {{- end }}
+                  {{- if $spec.needsEntraLogin }}
+                  skybert.fhi.no/needs-entra-login: "true"
+                  {{- end }}
                 {{- if $spec.metrics }}
                 annotations:
                   prometheus.io/scrape: "true"

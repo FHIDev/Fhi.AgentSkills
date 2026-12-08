@@ -32,6 +32,6 @@ Det finnes ingen Skybert-CRD for batch- eller planlagt arbeid; bruk Kubernetes' 
 
 ## Postgres i klusteret (CloudNativePG)
 
-CloudNativePG med barman-cloud er et støttet alternativ på linje med Azure managed databases og NHN, tilgjengelig på alle klustere; plattformen leverer operator, plugin og RBAC, mens tenanten eier backup-lagringskontoen og restore-testen. StorageClass-valg, manifestmønstre, RBAC og fallgruver: se [Persistence og CloudNativePG](persistence.md#cloudnativepg).
+CloudNativePG med barman-cloud er et støttet alternativ på linje med Azure managed databases og NHN, tilgjengelig på tenant-klusterne; plattformen leverer operator, plugin og RBAC, mens tenanten eier backup-lagringskontoen og restore-testen. StorageClass-valg, manifestmønstre, RBAC og fallgruver: se [Persistence og CloudNativePG](persistence.md#cloudnativepg).
 
 > Kilde: https://docs.sky.fhi.no/persistence/postgres/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/cloudnative-pg/

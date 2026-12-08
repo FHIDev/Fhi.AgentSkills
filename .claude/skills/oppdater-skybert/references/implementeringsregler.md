@@ -102,7 +102,7 @@ Etter implementering, verifiser:
 8. Statiske kopier i `references/skybertapp/` er synkronisert hvis XRD/composition/functions ble endret; provenance er `github.infra.commit` i state-filen. `skybertapp-render.md` skal ikke inneholde SHA, dato eller refresh-prosedyre (gjelder kun GitHub-modus).
 9. Routing-tabellen har rad(er) for alle nye målfiler som ble opprettet.
 10. `openItems` i `maintenance/skybert/.oppdater-state.json` er ajourført: utsatte (`deferred`), delvis implementerte (`partial`) og verifikasjonsfeilede (`failed-verification`) poster lagt til/oppdatert, avklarte/fullførte fjernet. Se [analyseregler.md](analyseregler.md).
-11. Ingen `> Kilde:`-lenke inneholder commit-SHA: `git grep -nE '(blob|tree)/[0-9a-f]{7,40}/' -- plugins/skybert/skills/skybert/` gir null treff. Ingen seksjon har mer enn én Kilde-linje.
+11. Ingen `> Kilde:`-lenke inneholder commit-SHA: `git grep -nE '^> Kilde:.*(blob|tree)/[0-9a-f]{7,40}/' -- plugins/skybert/skills/skybert/` gir null treff. SHA-lenke er bare tillatt i en `> **Operasjonell antakelse:**` som viser til en slettet normativ fil (se «Normativ fil 404» i `SKILL.md`). Ingen seksjon har mer enn én Kilde-linje.
 12. Ingen datostempler/historikk i brødtekst: `git grep -nEi '(per |status per |sist oppdatert |verifisert (mot|per) )20[0-9]{2}|ikke lenger|tidligere var|under utrulling' -- plugins/skybert/skills/skybert/ ':!*.json'` gir kun treff på «Sist verifisert»-linjene i `plugins/skybert/skills/skybert/SKILL.md`.
     Kontroller også ISO-datoer utenom den genererte visningslinjen. Funksjonelle datoavhengigheter skal omskrives uten tap av atferdsforskjell, ikke slettes mekanisk. Valider alle `coveredIn`-ankre mot ferdig skill.
 13. Alle avsnitt uten `> Kilde:` er merket `> **Operasjonell antakelse:**`.

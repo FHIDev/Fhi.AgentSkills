@@ -54,7 +54,7 @@ Flux Web UI eksponeres per kluster med en `ListenerSet` på plattformens `fhinet
 | aks-red-test-02 | `https://flux-02.redtest.skybert` (kun nåbar fra secure zone) |
 | aks-red-prod-02 | `https://flux-02.red.skybert` (kun nåbar fra secure zone) |
 
-Docs viser adresser på formen `flux.<color>-<instance>.<domain>`; infra har ingen Ingress for Flux Web UI, så tabellen følger infra. Svarer ikke `.skybert`-navnet, spør på `#ext-fhi-skybert`.
+Svarer ikke `.skybert`-navnet, spør på `#ext-fhi-skybert`.
 
 > Kilde: https://docs.sky.fhi.no/build/flux-dashboard/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/flux-operator/
 

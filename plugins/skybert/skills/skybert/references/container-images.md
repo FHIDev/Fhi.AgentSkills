@@ -61,7 +61,8 @@ Imaget må i tillegg kunne kjøre som UID 1000 på Skybert, og bør tåle read-o
 løpende, i tillegg til pipeline-scanning, og at teamet varsles og følger opp med nytt base
 image/dependencies og rebuild. `crfhiskybert.azurecr.io` eies av plattformen, så tenanten kan ikke
 skru dette på selv. Skybert-docs annonserer plattformscanning som kommende («Scanning (Coming)»)
-uten å beskrive noen tilgjengelig mekanisme, og verken docs eller infra nevner Trivy eller Defender.
+uten å beskrive noen tilgjengelig mekanisme. Infra har Trivy Operator bare på `aks-ops-test-02`,
+og tenant-RBAC gir ingen tilgang til rapportene.
 Behandle punktet som et åpent gap: avklar status med plattformteamet på `#ext-fhi-skybert`, og
 dokumenter det ellers som avvik etter retningslinjens §4.
 
