@@ -254,7 +254,7 @@ For Coraza-WAF på Envoy Gateway (egne regler, OWASP CRS som opt-in-bundle, Audi
 | [Kyverno-policier](references/kyverno-policies.md) | Mutasjoner, Enforce/Audit, runtime-restriksjoner, VPA |
 | [Hostnavn og nettverk](references/hostnames-and-networking.md) | Domener, TLS, Gateway API, rød sone |
 | [Persistence og CloudNativePG](references/persistence.md) | StorageClasses, databasevalg, CNPG-oppsett og fallgruver |
-| [Observability](references/observability.md) | Loki, Mimir, Grafana, Alloy, ressursanbefalinger |
+| [Observability](references/observability.md) | Loki, Mimir, Grafana, Alloy, ressursanbefalinger og [varsling fra GitOps](references/observability.md#varsling-fra-gitops) |
 | [Flux-verktøy](references/flux-tooling.md) | Flux-dashboard og Flux Operator MCP |
 | [Feilsøking](references/troubleshooting.md) | Verifisering etter push og vanlige feil |
 | [Legacy: WebApp, alpha-SkybertApp og CSI driver](references/legacy-webapp-csi.md) | Konvertering av WebApp-manifester til SkybertApp, CSI → ESO |

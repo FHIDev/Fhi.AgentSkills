@@ -181,7 +181,7 @@ spec:
 
 Plattformens `ClientTrafficPolicy` (CTP) på de delte Gatewayene `helsenett` og `internett` og på plattformens `fhinett`-Gateway i `skybert-system` setter TLS 1.3 som laveste versjon og ECDH-kurvene `X25519MLKEM768` (post-kvante), `X25519` og `P-256`. CTP-ene på `helsenett` og `internett` setter også `proxyProtocol.optional: false`.
 
-Noen tenant-baser mangler tilsvarende CTP på egen `fhinett`-Gateway. Kjør `kubectl get clienttrafficpolicy -n tn-<tenant> -o yaml` i riktig kluster. Se etter en oppføring i `spec.targetRefs` med både `kind: Gateway` og `name: fhinett`. Les `spec.tls` på denne policyen.
+Noen tenant-baser mangler tilsvarende CTP på egen `fhinett`-Gateway. Kjør `kubectl get clienttrafficpolicy -n tn-<tenant> -o yaml` i riktig kluster. Se etter en oppføring i `spec.targetRefs` med både `kind: Gateway` og `name: fhinett`. Les `spec.tls` på denne policyen. Mangler policyen, meld fra til plattformteamet.
 
 **Du trenger bare en egen CTP når du vil overstyre innstillingene for en listener.** Pek den på ditt `ListenerSet`, aldri på Gatewayen, heller ikke på tenantens egen `fhinett`-Gateway. En CTP på ListenerSet erstatter Gateway-policyen for den listeneren. Dette gjelder også om du bare endrer tidsavbrudd.
 

@@ -91,9 +91,9 @@ bare i test/sandbox-aggregeringen). Hva rollen gir, hvordan den aggregeres og
 bootstrap-flyten står i [Plattformarkitektur — Tenant-bootstrap](platform-architecture.md#tenant-bootstrap);
 runtime-restriksjoner per miljø står i [Kyverno-policier](kyverno-policies.md).
 
-Envoy-policyene tenanten kan administrere (`gateway.envoyproxy.io`) står i core-raden i [Tenant-RBAC](platform-architecture.md#tenant-rbac). RBAC lar deg lese og administrere `ClientTrafficPolicy` i eget namespace, men [Kyverno avviser Gateway som mål](kyverno-policies.md#ingress-alle-klustere). Se [TLS på ListenerSet](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy) for overstyringer.
+Envoy-policyene tenanten kan administrere (`gateway.envoyproxy.io`) står i core-raden i [Tenant-RBAC](platform-architecture.md#tenant-rbac); forbeholdene for WAF står i [WAF](waf.md#tilgang-og-status). `SecurityPolicy` er ikke en dokumentert autentiseringstjeneste fra plattformen; avklar bruken med plattformteamet.
 
-Forbeholdene for WAF står i [WAF](waf.md#tilgang-og-status). `SecurityPolicy` er ikke en dokumentert autentiseringstjeneste fra plattformen. Avklar bruken med plattformteamet.
+RBAC lar deg lese og administrere `ClientTrafficPolicy` i eget namespace, men [Kyverno avviser Gateway som mål](kyverno-policies.md#ingress-alle-klustere). Se [TLS på ListenerSet](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy) for overstyringer.
 
 > Kilde: https://docs.sky.fhi.no/internal/skybert-system/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/skybert-system/base/tenant-admin-clusterroles/core-access-rules.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/kyverno-policies/base/policies-green/deny-tenant-ctp-gateway-target.yaml
 

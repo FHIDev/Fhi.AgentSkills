@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T11:48:44Z",
+  "generatedAt": "2026-12-15T13:48:24Z",
   "docsCommit": "4cf309c028162d6f242e753259a8765a760a12ab",
-  "skillContentHash": "b8c2fb2a5466647dbc31f2029bfaa5e8093bb8956a375ba408cb07a841c9aab3",
+  "skillContentHash": "540e9ab26f5857737785bc2fde64ca5230db389c96cd123b4c24908d7d7af837",
   "pages": [
     {
       "path": "docs/auth/index.md",
@@ -609,7 +609,7 @@
         "references/observability.md#synkronisering-og-feil"
       ],
       "coverage": "komplett",
-      "missing": "Docs har grafana-02.green.skybert for grønn prod (infra: grafana-03) og klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); skillen følger infra og nevner avvikene. Åpen post docs-klusternavn-etter-infra. Mulig nullstilling av org-innstillinger er beskrevet med forbehold. Se grafana-org-home."
+      "missing": "Docs har grafana-02.green.skybert for grønn prod (infra: grafana-03) og klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); skillen følger infra og nevner avvikene. Åpen post docs-klusternavn-etter-infra. Skillen beskriver avviket mellom docs og grafana-syncer om mulig nullstilling av org-innstillinger. Se grafana-org-home."
     },
     {
       "path": "docs/observability/index.md",
@@ -882,7 +882,7 @@
         "references/persistence.md#plattformens-lagringsvalg-internt"
       ],
       "coverage": "komplett",
-      "missing": "Vurderinger av fremtidig fysisk infrastruktur ligger utenfor tenant-veiledningen."
+      "missing": "Docs beskriver ikke hvordan tenanter får tilgang til NHN S3. Vurderinger av fremtidig fysisk infrastruktur ligger utenfor tenant-veiledningen."
     }
   ]
 }

@@ -80,11 +80,11 @@ Skybert bruker Kyverno for policy-håndhevelse. Policiene under gjelder tenant-n
 | `deny-flambert-hostnames-in-tenant-namespaces` | Hostname `*.flambert` i `tn-*` — håndheves på `Ingress`, `HTTPRoute`/`TLSRoute`/`GRPCRoute` og `ListenerSet` |
 | `deny-tenant-ingress` | Nye `Ingress` i `tn-*` (kun `CREATE`); eksisterende kan endres og slettes |
 | `gateway-security` | Wildcard i `hostnames` på `HTTPRoute`/`TLSRoute`/`GRPCRoute` og i listener-`hostname` på `ListenerSet` (alle namespaces) |
-| `deny-tenant-ctp-gateway-target` | `CREATE` og `UPDATE` av `ClientTrafficPolicy` i `tn-*` når minst én `spec.targetRefs[].kind` er `Gateway`. ServiceAccount `flux-system/kustomize-controller` er unntatt. Bruk [ListenerSet](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy). Kyverno gir meldingen `Tenant ClientTrafficPolicies must target ListenerSets, not Gateways.` |
+| `deny-tenant-ctp-gateway-target` | `CREATE` og `UPDATE` av `ClientTrafficPolicy` i `tn-*` når minst én `spec.targetRefs[].kind` er `Gateway`. Unntaket gjelder bare ServiceAccount `flux-system/kustomize-controller`. [Tenantens Flux Kustomizations](platform-architecture.md#multi-tenancy-lockdown) kjører som `flux-reconciler` i eget namespace og får samme avvisning. Bruk [ListenerSet](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy). Kyverno gir meldingen `Tenant ClientTrafficPolicies must target ListenerSets, not Gateways.` |
 
 Detaljene står i [Hostnavn og nettverk — Ingress-regler](hostnames-and-networking.md#ingress-regler-kyverno-håndhevet).
 
-> Kilde: https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/kyverno-policies/base/policies-green/
+> Kilde: https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/kyverno-policies/base/policies-green/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/tenants/exempl/base/flux-kustomization.yaml
 
 ### Service-typer (alle klustere)
 

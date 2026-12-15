@@ -284,7 +284,7 @@
       "category": "VURDER",
       "target": "references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy",
       "source": "tenants/*/base/ctp-gateway-fhinett.yaml + tenants/*/*/kustomization.yaml + scripts/tenant--bootstrap--yaml.sh",
-      "summary": "52 av 56 tenant-baser har en CTP for fhinett. 51 laster den i base og én i et kluster-overlay. Fire nye baser mangler filen, og bootstrap-skriptet genererer bare Gatewayen. Skillen beskriver hvordan tenanten sjekker policyen med kubectl. Kontroller generator og innlasting for alle baser før det gis en generell garanti.",
+      "summary": "52 av 56 tenant-baser har en CTP for fhinett. 51 laster den i base og én i et kluster-overlay. Fire nye baser mangler filen, og bootstrap-skriptet genererer bare Gatewayen. Skillen beskriver hvordan tenanten sjekker policyen med kubectl og anbefaler å melde fra til plattformteamet hvis den mangler. Kontroller generator og innlasting for alle baser før det gis en generell garanti.",
       "firstSeen": "2026-12-15",
       "lastSeen": "2026-12-15"
     },
@@ -294,7 +294,7 @@
       "category": "VURDER",
       "target": "references/observability.md#dashboards-fra-gitops-configmap",
       "source": "docs/observability/grafana.md mot utils/grafana-syncer/internal/grafana/dashboards.go og utils/grafana-syncer/README.md",
-      "summary": "Docs sier at tema og tidssone beholdes. SetOrgHomeDashboard gjør PUT med bare homeDashboardUID i spec, og README advarer om mulig nullstilling. Skillen anbefaler kontroll av andre innstillinger. Avklar faktisk effekt ved synkronisering eller når kildene samsvarer.",
+      "summary": "Docs sier at tema og tidssone beholdes. SetOrgHomeDashboard gjør PUT med bare homeDashboardUID i spec, og README advarer om mulig nullstilling. Skillen beskriver avviket og anbefaler kontroll av andre innstillinger. Avklar faktisk effekt ved synkronisering eller når kildene samsvarer.",
       "firstSeen": "2026-12-15",
       "lastSeen": "2026-12-15"
     },

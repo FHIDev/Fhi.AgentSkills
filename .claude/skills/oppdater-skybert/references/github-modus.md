@@ -270,17 +270,19 @@ scripts/lib/fhinett.sh
 # Sammenlign klusterregisteret med docs/sk8/clusters.json og tenant-overlayene.
 scripts/lib/clusters.sh
 
-# sk8 Go-CLI (docs/get-started/sk8-cli.md). Ved endret VERSION, sjekk publisert
-# sk8/v*-tag og verifiser berørte brukerflagg mot kildekoden for utgaven.
+# sk8 Go-CLI (docs/get-started/sk8-cli.md). Ved endret VERSION eller cluster.go,
+# kontroller berørte brukerflagg mot kildekoden for publisert sk8/v*-tag.
 # (Script-dispatcheren scripts/ska er et separat verktøy, dokumentert i docs/internal/ska-cli.md.)
 utils/coraza-proxy-wasm/**
 utils/sk8/README.md
 utils/sk8/VERSION
+utils/sk8/cmd/cluster.go
 utils/sk8/data/clusters.json
 
 # Grafana-dashboards, varsling, målinger og feilhendelser. Sjekk image
 # i base og eventuelle avvik i kluster-overlayene mot dokumentert oppførsel.
 utils/grafana-syncer/README.md
+utils/grafana-syncer/internal/grafana/dashboards.go
 infra/grafana/base/grafana-syncer.yaml
 scripts/lib/grafana-default-dashboard.json
 
@@ -314,7 +316,7 @@ infra/kube-state-metrics/base/*-values.yaml
 infra/skybert-system/base/*.yaml
 ```
 
-**Lavprioritet i infra (ikke hardt ekskludert):** `crds/`, `infra/alloy/` (utover fragmentene og Kustomization-filene over), `infra/loki/`, `infra/mimir/`, `infra/grafana/` (utover `patch-env.yaml`, `kustomization.yaml` og `base/grafana-syncer.yaml` i mønsteret over), `infra/cert-manager/`, `infra/external-secrets/`, `infra/ingress-nginx/`, øvrige drifts-scripts, `scripts/FLOWS.md` og `scripts/skatlas/**` (intern script-dokumentasjon/SKAtlas-tooling — `FLOWS.md` kan konsulteres ved script-provenance, ikke dyplesing), samt `utils/**` utover Coraza-, sk8- og grafana-syncer-filene i mønsteret over (Go-kildekode, `utils/version-checker/`, `utils/grafana-airgapped/`) og `.github/workflows/utils-sk8-*.yaml`, samt `infra/gha-runner-system/`, `infra/gha-runners/` og `.github/workflows/test-arc-runners.yaml` (plattformens ARC-runnere; ingen tenant-docs), samt `talos/**`, `scripts/talos--apply.sh`, `.github/workflows/talos.yaml` og `**/aks-potet-01/**` (Talos-konfigurasjon og plattformkluster uten tenanter).
+**Lavprioritet i infra (ikke hardt ekskludert):** `crds/`, `infra/alloy/` (utover fragmentene og Kustomization-filene over), `infra/loki/`, `infra/mimir/`, `infra/grafana/` (utover `patch-env.yaml`, `kustomization.yaml` og `base/grafana-syncer.yaml` i mønsteret over), `infra/cert-manager/`, `infra/external-secrets/`, `infra/ingress-nginx/`, øvrige drifts-scripts, `scripts/FLOWS.md` og `scripts/skatlas/**` (intern script-dokumentasjon/SKAtlas-tooling — `FLOWS.md` kan konsulteres ved script-provenance, ikke dyplesing), samt `utils/**` utover Coraza-, sk8- og grafana-syncer-filene i mønsteret over (øvrig Go-kildekode, `utils/version-checker/`, `utils/grafana-airgapped/`) og `.github/workflows/utils-sk8-*.yaml`, samt `infra/gha-runner-system/`, `infra/gha-runners/` og `.github/workflows/test-arc-runners.yaml` (plattformens ARC-runnere; ingen tenant-docs), samt `talos/**`, `scripts/talos--apply.sh`, `.github/workflows/talos.yaml` og `**/aks-potet-01/**` (Talos-konfigurasjon og plattformkluster uten tenanter).
 
 **PoC-klustere har lav prioritet.** Dette gjelder `crds/tosl-k8s-poc-*/**` og `infra/*/tosl-k8s-poc-*/**` også når stiene matcher et filter over. Vurder dem ved FULL eller ved relevante treff i en inkrementell diff. Unngå egne oppslag ved hver kjøring. Ta bare med endringer som påvirker tenanter eller direkte motsier en generell påstand i skillen.
 

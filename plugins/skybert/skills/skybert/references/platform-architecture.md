@@ -59,7 +59,7 @@ Flux installeres og oppgraderes via Flux Operator med multi-tenancy aktivert. `F
 
 `FluxInstance` setter `cluster.multitenant: true` og `cluster.tenantDefaultServiceAccount: flux-reconciler`. Konsekvenser:
 
-- Alle Flux Kustomizations kjører som namespace-lokal ServiceAccount `flux-reconciler`; tenanter kan ikke opprette ressurser i andre namespaces.
+- Tenantens Flux Kustomizations kjører som ServiceAccount `flux-reconciler` i tenantens namespace. Tenanten kan ikke opprette ressurser i andre namespaces.
 - Remote bases er deaktivert — all YAML må ligge i GitOps-repoet.
 - Tenantens `OCIRepository` ligger i `tn-<tenant>`, sammen med Flux `Kustomization`. `sourceRef` bruker samme namespace; multi-tenancy sperrer referanser på tvers av namespaces.
 - `source-controller` bruker controller-level Workload Identity mot ACR (ikke per-tenant identitet).
@@ -104,14 +104,14 @@ Kluster <- Flux Kustomization <- OCIRepository (3m) <- ACR
 
 ## Tenant-bootstrap
 
-Vanlig struktur for en tenant i infra-repoet vises under. Namespace-navnet `tn-<tenant>` er likt på alle klustere. Klusteret bestemmer miljøet.
+En tenant i infra-repoet har vanligvis følgende struktur. Namespace-navnet `tn-<tenant>` er likt på alle klustere; klusteret bestemmer miljøet.
 
 ```yaml
 tenants/<tenant>/
 ├── base/
 │   ├── namespace.yaml                 # tn-<tenant>
 │   ├── serviceaccounts.yaml           # flux-reconciler + <tenant>-azure (noen baser: serviceaccount.yaml)
-│   ├── rolebinding.yaml               # RoleBinding flux-reconciler (også kalt tenant-admins) -> skybert:tenant-flux-reconciler
+│   ├── rolebinding.yaml               # RoleBinding flux-reconciler (i exempl-basen: tenant-admins) -> skybert:tenant-flux-reconciler
 │   ├── entra-access-rolebinding.yaml  # RoleBinding entra-access: Entra-gruppe -> skybert:tenant-admin
 │   ├── flux-kustomization.yaml        # sourceRef: OCIRepository <tenant>-gitops i samme namespace
 │   ├── oci-repository.yaml            # OCIRepository i tn-<tenant>
@@ -126,7 +126,7 @@ tenants/<tenant>/
 
 `<tenant>-azure` får Workload Identity-annotasjoner per kluster ved onboarding. Entra-gruppen i `entra-access-rolebinding.yaml` styres av tenantens access package i MyAccess — det avgjør hvem som får kubectl-tilgang til namespacene og Grafana-orgene.
 
-Tenant-basene binder `flux-reconciler` til `skybert:tenant-flux-reconciler`. Der `entra-access-rolebinding.yaml` finnes, binder den Entra-gruppen til `skybert:tenant-admin`. Ingen av disse bindingene gir `cluster-admin`. `scripts/tenant--bootstrap--yaml.sh` genererer `flux-reconciler` og `entra-access`. Se [TLS-standarder](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy) for dekning av Gateway-policyen.
+Alle tenant-baser binder `flux-reconciler` til `skybert:tenant-flux-reconciler`. Der `entra-access-rolebinding.yaml` finnes, binder den Entra-gruppen til `skybert:tenant-admin`. Ingen tenant-base binder `cluster-admin`. `scripts/tenant--bootstrap--yaml.sh` genererer de samme bindingene med RoleBinding-navnene `flux-reconciler` og `entra-access`. Se [TLS-standarder](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy) for dekning av Gateway-policyen.
 
 > Kilde: https://docs.sky.fhi.no/internal/managing-tenants/ · https://docs.sky.fhi.no/get-started/blaloypa/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/tenants/exempl/base/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/tenants/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/tenant--bootstrap--yaml.sh
 

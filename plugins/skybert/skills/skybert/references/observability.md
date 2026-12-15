@@ -135,7 +135,7 @@ Hvert tenant-kluster har sin egen Grafana-instans, eksponert via plattformens `f
 
 Docs viser de samme `.skybert`-adressene, med to avvik: `grafana-02.green.skybert` for grønn prod (infra: `grafana-03`) og klusternavnet `aks-red-prod-01` (infra: `aks-red-prod-02`). Tabellen følger infra.
 
-Du logger inn med FHI-bruker (Entra ID) og lander i Grafana-organisasjonen som tilhører tenanten. Tenanten setter opp varsler i egen organisasjon. Se [Varsling fra GitOps](#varsling-fra-gitops) for maler, kontaktpunkter og regler.
+Du logger inn med FHI-bruker (Entra ID) og lander i Grafana-organisasjonen som tilhører tenanten. Alerts settes opp av tenanten selv i egen org. Se [Varsling fra GitOps](#varsling-fra-gitops) for maler, kontaktpunkter og regler.
 
 > Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/fhinett.sh
 
@@ -169,7 +169,7 @@ Bruk en stabil `uid`. `data.json` kan være en klassisk dashboard-modell med `ti
 | Annotasjon (valgfri) | Funksjon |
 |----------------------|----------|
 | `skybert.fhi.no/grafana-folder` | Sikrer at en mappe med gitt tittel finnes og lagrer dashboardet der. Verdien trimmes, maks 100 tegn, og saneres til `[a-zA-Z0-9 _\-.]`. En gyldig mappeannotasjon overstyrer `folderUid`. |
-| `skybert.fhi.no/grafana-dashboard-org-home` | `true`, `1` eller `yes` gjør dashboardet til organisasjonens startside. Bruk på høyst ett dashboard. Synceren erstatter innstillingsobjektet med bare `homeDashboardUID` i `spec`. Kontroller tema og tidssone etterpå, siden de kan bli nullstilt. |
+| `skybert.fhi.no/grafana-dashboard-org-home` | `true`, `1` eller `yes` gjør dashboardet til organisasjonens startside. Bruk på høyst ett dashboard. Docs sier at øvrige innstillinger beholdes. Synceren erstatter imidlertid objektet med bare `homeDashboardUID` i `spec`, og README advarer om at tema og tidssone kan bli nullstilt. Kontroller begge etterpå. |
 
 ```yaml
 apiVersion: v1

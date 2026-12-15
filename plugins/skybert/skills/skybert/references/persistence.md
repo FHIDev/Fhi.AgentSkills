@@ -68,7 +68,7 @@ ditt ansvar; for PostgreSQL gjør [CloudNativePG](#cloudnativepg) akkurat det.
 
 ### Plattformens lagringsvalg (internt)
 
-Plattformteamet oppgir Azure Blob og NHN S3 for objektlagring, NHN NetApp via Trident for delte filer (RWX) og lokal VM-disk for blokkvolumer (RWO). CloudNativePG replikerer selv mellom instanser. Det er grunnen til at plattformteamet bruker lokal disk til dette formålet.
+Plattformteamet oppgir Azure Blob og NHN S3 for objektlagring, NHN NetApp via Trident for delte filer (RWX) og lokal VM-disk for blokkvolumer (RWO). Lokal disk er det svakeste leddet, men plattformteamet regner den som god nok for dagens databasebehov fordi CloudNativePG replikerer selv. Docs beskriver ikke hvordan tenanter får tilgang til NHN S3.
 
 > Kilde: https://docs.sky.fhi.no/internal/decisions/storage/ · https://docs.sky.fhi.no/persistence/storage/
 
