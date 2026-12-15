@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T08:41:07Z",
-  "docsCommit": "10ed64c879da9a961651c49366b936277ba43fcb",
-  "skillContentHash": "af993945716d21d12d9d6b75c9f27002e4632fd4ed1dac72180021d18c53a3ca",
+  "generatedAt": "2026-12-15T11:48:44Z",
+  "docsCommit": "4cf309c028162d6f242e753259a8765a760a12ab",
+  "skillContentHash": "b8c2fb2a5466647dbc31f2029bfaa5e8093bb8956a375ba408cb07a841c9aab3",
   "pages": [
     {
       "path": "docs/auth/index.md",
@@ -165,7 +165,7 @@
         "references/kubectl-access.md#sk8-cli--pim-og-proxy"
       ],
       "coverage": "komplett",
-      "missing": "Docs beskriver --skip-pim, som ikke finnes i release sk8/v0.3.1; skillen følger release og nevner avviket. Åpen post docs-sk8-skip-pim."
+      "missing": "Docs beskriver --skip-pim, som ikke finnes i release sk8/v0.3.2; skillen følger release og nevner avviket. Åpen post docs-sk8-skip-pim."
     },
     {
       "path": "docs/get-started/gitops-repo.md",
@@ -289,7 +289,7 @@
         "references/flux-tooling.md"
       ],
       "coverage": "komplett",
-      "missing": ""
+      "missing": "Docs oppgir Flux Web UI på alle klustere. Skillen følger infra og avgrenser omtalen til tenant-klustere, siden to PoC-overlays utelater Web UI."
     },
     {
       "path": "docs/internal/global-network-policies.md",
@@ -322,10 +322,12 @@
       "path": "docs/internal/kyverno-policies.md",
       "topic": "kyverno-policies",
       "coveredIn": [
-        "references/kyverno-policies.md"
+        "references/kyverno-policies.md",
+        "references/kyverno-policies.md#automatiske-mutasjoner-kyverno-setter-automatisk",
+        "references/kyverno-policies.md#ingress-alle-klustere"
       ],
       "coverage": "komplett",
-      "missing": "Docs omtaler fortsatt WAF-bundlene detection/baseline/strict og mangler deny-tenant-ingress og gateway-security; skillen følger infra. Kildekonflikt om GNP-splitt mellom røde klustere (docs-infra-roed-nettverk). WAF er dekket i egen referanse."
+      "missing": "Docs omtaler fortsatt WAF-bundlene detection/baseline/strict og mangler deny-tenant-ingress og gateway-security; skillen følger infra. Kildekonflikt om GNP-splitt mellom røde klustere (docs-infra-roed-nettverk). WAF er dekket i egen referanse. CTP-reglene er kontrollert mot policies-green."
     },
     {
       "path": "docs/internal/managing-clusters.md",
@@ -375,6 +377,7 @@
       "path": "docs/internal/observability/alloy.md",
       "topic": "Alloy DaemonSet, log/OTLP/metrics-pipelines, annotasjonsscraping",
       "coveredIn": [
+        "references/observability.md#observability",
         "references/observability.md#otlp-log-ingestion-eksperimentelt",
         "references/observability.md#metrics-med-mimir"
       ],
@@ -466,7 +469,8 @@
       "path": "docs/internal/skybert-system.md",
       "topic": "skybert-system",
       "coveredIn": [
-        "references/platform-architecture.md#tenant-rbac"
+        "references/platform-architecture.md#tenant-rbac",
+        "references/security.md#tenant-rbac--hva-du-kan-administrere"
       ],
       "coverage": "komplett",
       "missing": ""
@@ -597,18 +601,22 @@
     },
     {
       "path": "docs/observability/grafana.md",
-      "topic": "Grafana-URL-er, dashboards, ConfigMap-syncer",
+      "topic": "Grafana-adresser, dashboards, eksperimentell varsling og feilsøking av grafana-syncer",
       "coveredIn": [
-        "references/observability.md#grafana"
+        "references/observability.md#grafana",
+        "references/observability.md#dashboards-fra-gitops-configmap",
+        "references/observability.md#varsling-fra-gitops",
+        "references/observability.md#synkronisering-og-feil"
       ],
       "coverage": "komplett",
-      "missing": "Docs har grafana-02.green.skybert for grønn prod (infra: grafana-03) og klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); skillen følger infra og nevner avvikene. Åpen post docs-klusternavn-etter-infra."
+      "missing": "Docs har grafana-02.green.skybert for grønn prod (infra: grafana-03) og klusternavnet aks-red-prod-01 (infra: aks-red-prod-02); skillen følger infra og nevner avvikene. Åpen post docs-klusternavn-etter-infra. Mulig nullstilling av org-innstillinger er beskrevet med forbehold. Se grafana-org-home."
     },
     {
       "path": "docs/observability/index.md",
-      "topic": "LGTM-oversikt",
+      "topic": "LGTM, Grafana og varsling fra GitOps",
       "coveredIn": [
-        "references/observability.md"
+        "references/observability.md",
+        "references/observability.md#varsling-fra-gitops"
       ],
       "coverage": "komplett",
       "missing": ""
@@ -817,10 +825,13 @@
       "path": "docs/miscellaneous/tls_and_pqc.md",
       "topic": "TLS 1.3 og post-kvante-kurver på Gateway API; CTP-overstyring på ListenerSet",
       "coveredIn": [
-        "references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy"
+        "references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy",
+        "references/kyverno-policies.md#automatiske-mutasjoner-kyverno-setter-automatisk",
+        "references/kyverno-policies.md#ingress-alle-klustere",
+        "references/security.md#tenant-rbac--hva-du-kan-administrere"
       ],
       "coverage": "komplett",
-      "missing": "Admission-policyen docs beskriver finnes ikke på infra main (åpen post docs-infra-ctp-admission). YAML-eksempelet og Helsenorge-statistikken er lenket, ikke gjengitt."
+      "missing": "Begge admission-reglene er med i policies-green. Ikke alle tenant-baser har CTP for egen fhinett-Gateway. Se ctp-tenant-bootstrap."
     },
     {
       "path": "docs/miscellaneous/flambert.md",
@@ -851,6 +862,27 @@
       ],
       "coverage": "komplett",
       "missing": "Docs omtaler alpha som et API tenanter skal migrere fra før det slettes; infra har ingen alpha-XRD, og skillen følger infra (konvertering av alpha-manifester)."
+    },
+    {
+      "path": "docs/internal/ctp-stuff.md",
+      "topic": "ClientTrafficPolicy på ListenerSet, prioritet og Flux-rekkefølge",
+      "coveredIn": [
+        "references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy",
+        "references/kyverno-policies.md#automatiske-mutasjoner-kyverno-setter-automatisk",
+        "references/kyverno-policies.md#ingress-alle-klustere",
+        "references/security.md#tenant-rbac--hva-du-kan-administrere"
+      ],
+      "coverage": "komplett",
+      "missing": "Policynavn, unntak og vilkår følger Kyverno-manifestene i infra."
+    },
+    {
+      "path": "docs/internal/decisions/storage.md",
+      "topic": "Internt lagringsvalg for objekter, filer og blokkvolumer",
+      "coveredIn": [
+        "references/persistence.md#plattformens-lagringsvalg-internt"
+      ],
+      "coverage": "komplett",
+      "missing": "Vurderinger av fremtidig fysisk infrastruktur ligger utenfor tenant-veiledningen."
     }
   ]
 }

@@ -179,16 +179,18 @@ spec:
 
 ### TLS-standarder og ClientTrafficPolicy
 
-Plattformens `ClientTrafficPolicy` (CTP) på de delte Gatewayene `helsenett` og `internett` og på plattformens `fhinett`-Gateway i `skybert-system` setter TLS 1.3 som laveste versjon og ECDH-kurvene `X25519MLKEM768` (post-kvante), `X25519` og `P-256`. CTP-ene på `helsenett` og `internett` setter også `proxyProtocol.optional: false`. Tenantens egen `fhinett`-Gateway har ingen slik CTP i tenant-basene i infra, med unntak av én pilot-tenant; docs sier at standardene skal gjelde alle.
+Plattformens `ClientTrafficPolicy` (CTP) på de delte Gatewayene `helsenett` og `internett` og på plattformens `fhinett`-Gateway i `skybert-system` setter TLS 1.3 som laveste versjon og ECDH-kurvene `X25519MLKEM768` (post-kvante), `X25519` og `P-256`. CTP-ene på `helsenett` og `internett` setter også `proxyProtocol.optional: false`.
 
-Trenger en klient eldre TLS (docs nevner eldre Java-klienter, gamle telefoner og spillkonsoller), lager du en egen CTP som peker på `ListenerSet`-en din, aldri på Gatewayen — heller ikke på tenantens egen `fhinett`-Gateway. En CTP på ListenerSet går foran Gateway-policyen for den listeneren, så sett alt eksplisitt:
+Noen tenant-baser mangler tilsvarende CTP på egen `fhinett`-Gateway. Kjør `kubectl get clienttrafficpolicy -n tn-<tenant> -o yaml` i riktig kluster. Se etter en oppføring i `spec.targetRefs` med både `kind: Gateway` og `name: fhinett`. Les `spec.tls` på denne policyen.
 
-- `tls.minVersion` og `tls.ecdhCurves` sammen. Setter du bare den ene, fylles den andre ikke inn.
-- `proxyProtocol.optional: false` når ListenerSet-en henger på `helsenett` eller `internett`. Uten den kan du ifølge docs miste innsyn i eksterne klient-IP-er.
+**Du trenger bare en egen CTP når du vil overstyre innstillingene for en listener.** Pek den på ditt `ListenerSet`, aldri på Gatewayen, heller ikke på tenantens egen `fhinett`-Gateway. En CTP på ListenerSet erstatter Gateway-policyen for den listeneren. Dette gjelder også om du bare endrer tidsavbrudd.
 
-Docs beskriver en admission-policy som fyller inn TLS-standardene på tenant-CTP-er uten TLS-innstillinger, setter `proxyProtocol.optional: false` for ListenerSets på de delte Gatewayene (bare når ListenerSet-en finnes idet CTP-en opprettes) og avviser CTP-er som peker på en `Gateway`. Policyen finnes ikke i infra-repoets `main`; eksplisitte verdier gir samme resultat med og uten den. Eksempel på en TLS 1.2-overstyring står i [docs](https://docs.sky.fhi.no/miscellaneous/tls_and_pqc/).
+- **TLS.** Hvis du velger `tls.minVersion` eller `tls.maxVersion` selv, fyller ikke Kyverno inn `tls.ecdhCurves`. Angir du bare kurvene, fyller ikke Kyverno inn TLS-versjonen. Sett begge deler eksplisitt ved overstyring. Se [TLS 1.2 for eldre klienter](https://docs.sky.fhi.no/miscellaneous/tls_and_pqc/).
+- **PROXY protocol.** Sett alltid `spec.proxyProtocol.optional: false` eksplisitt i en egen CTP for `helsenett` eller `internett`. Da er innstillingen uavhengig av hvilken ressurs Flux oppretter først. Uten den kan du miste innsyn i eksterne klient-IP-er. Hvis CTP-en kom før ListenerSet-et, kontroller den lagrede verdien og oppdater CTP-en i Git ved behov.
 
-> Kilde: https://docs.sky.fhi.no/miscellaneous/tls_and_pqc/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/envoy/base/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/skybert-system/base/ctp-gateway-fhinett.yaml
+Se [Kyverno-mutasjoner](kyverno-policies.md#automatiske-mutasjoner-kyverno-setter-automatisk) og [avvisning av Gateway-mål](kyverno-policies.md#ingress-alle-klustere).
+
+> Kilde: https://docs.sky.fhi.no/miscellaneous/tls_and_pqc/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/envoy/base/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/skybert-system/base/ctp-gateway-fhinett.yaml · https://docs.sky.fhi.no/internal/ctp-stuff/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/skybert-system/base/tenant-admin-clusterroles/core-access-rules.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/kyverno-policies/base/policies-green/mutate-tenant-ctp.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/tenants/
 
 ## Nettverkspolicyer
 

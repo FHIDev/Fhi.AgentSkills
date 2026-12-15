@@ -66,6 +66,12 @@ ditt ansvar; for PostgreSQL gjør [CloudNativePG](#cloudnativepg) akkurat det.
 
 > Kilde: https://docs.sky.fhi.no/persistence/storage/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/trident/base/nas-sc.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/trident/base/ontap-nas-backend.yaml · https://docs.sky.fhi.no/internal/replace-cluster-in-place/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/cloudnative-pg/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/blob-csi-driver/
 
+### Plattformens lagringsvalg (internt)
+
+Plattformteamet oppgir Azure Blob og NHN S3 for objektlagring, NHN NetApp via Trident for delte filer (RWX) og lokal VM-disk for blokkvolumer (RWO). CloudNativePG replikerer selv mellom instanser. Det er grunnen til at plattformteamet bruker lokal disk til dette formålet.
+
+> Kilde: https://docs.sky.fhi.no/internal/decisions/storage/ · https://docs.sky.fhi.no/persistence/storage/
+
 ## Databasevalg
 
 Tre støttede alternativer på samme nivå — velg på avveining, ikke hierarki:

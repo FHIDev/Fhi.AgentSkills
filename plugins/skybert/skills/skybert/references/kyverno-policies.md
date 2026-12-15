@@ -36,6 +36,7 @@ Skybert bruker Kyverno for policy-håndhevelse. Policiene under gjelder tenant-n
 | `auto-set-default-user-and-run-as-non-root` | Setter alltid `runAsNonRoot: true` i pod-`securityContext` (en eksplisitt `false` på pod-nivå overskrives) og `runAsUser: 1000` på pod-nivå hvis feltet ikke er satt | `tn-*` pods |
 | `auto-set-seccomp-runtime-default` | Setter `seccompProfile.type: RuntimeDefault` (hvis ikke satt) | Alle pods |
 | `ingress-security` (mutate) | Setter `ssl-redirect: true` og `force-ssl-redirect: true` på alle Ingress | Alle Ingress |
+| `mutate-tenant-ctp` | Setter [TLS-standardene](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy) når både `tls.minVersion` og `tls.maxVersion` er tomme og `tls.ecdhCurves` er tom eller mangler. Når et `ListenerSet` i `targetRefs` finnes i samme namespace med `parentRef.name` lik `internett` eller `helsenett`, tvinger Kyverno `spec.proxyProtocol.optional` til `false`, også når feltet er satt til `true`. Hvis ListenerSet-et mangler ved oppslaget, kan Kyverno ikke avgjøre hvilken Gateway det tilhører. | `ClientTrafficPolicy` i `tn-*` ved `CREATE` og `UPDATE` |
 | `automount-cert-chain-bundle` | Auto-monterer `trust-bundle.pem` til `/etc/ssl/certs/trust-bundle.pem` i alle containere og init-containere — se [Public CA / Trust Bundle](hostnames-and-networking.md#public-ca--trust-bundle) | `tn-*` pods |
 | `enable-goldilocks-tenant-namespaces` | Setter `goldilocks.fairwinds.com/enabled: "true"` på namespacet, slik at VPA-anbefalinger genereres (se [nedenfor](#ressursanbefalinger-goldilocks--vpa)) | `tn-*` namespaces |
 | `patch-tenant-serviceaccounts-with-acr-pull-secret` / `patch-default-serviceaccounts-with-acr-pull-secret` (leveres av `skybert-system`) | Legger `imagePullSecrets: acr-pull-secret` på ServiceAccounts i `tn-*` og på alle `default`-SA-er som mangler `imagePullSecrets` | ServiceAccounts |
@@ -79,6 +80,7 @@ Skybert bruker Kyverno for policy-håndhevelse. Policiene under gjelder tenant-n
 | `deny-flambert-hostnames-in-tenant-namespaces` | Hostname `*.flambert` i `tn-*` — håndheves på `Ingress`, `HTTPRoute`/`TLSRoute`/`GRPCRoute` og `ListenerSet` |
 | `deny-tenant-ingress` | Nye `Ingress` i `tn-*` (kun `CREATE`); eksisterende kan endres og slettes |
 | `gateway-security` | Wildcard i `hostnames` på `HTTPRoute`/`TLSRoute`/`GRPCRoute` og i listener-`hostname` på `ListenerSet` (alle namespaces) |
+| `deny-tenant-ctp-gateway-target` | `CREATE` og `UPDATE` av `ClientTrafficPolicy` i `tn-*` når minst én `spec.targetRefs[].kind` er `Gateway`. ServiceAccount `flux-system/kustomize-controller` er unntatt. Bruk [ListenerSet](hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy). Kyverno gir meldingen `Tenant ClientTrafficPolicies must target ListenerSets, not Gateways.` |
 
 Detaljene står i [Hostnavn og nettverk — Ingress-regler](hostnames-and-networking.md#ingress-regler-kyverno-håndhevet).
 

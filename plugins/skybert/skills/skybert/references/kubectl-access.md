@@ -59,13 +59,13 @@ er begrenset per kluster: i prod blokkerer Kyverno, i red-test mangler RBAC-frag
 `scripts/lib/clusters.sh` i infra-repoet er autoritativt register (navn, resource group,
 subscription, OIDC issuer, PIM). Docs publiserer tenant-klusterne og `aks-mgmt-01` maskinlesbart på
 https://docs.sky.fhi.no/sk8/clusters.json (`name`, `resourceGroup`, `subscription`,
-`oidcIssuerUrl`, `needsPim`). Plattformklusteret `aks-mgmt-01` står i begge, og `aks-potet-01` bare i
-`clusters.sh`; ingen av dem hoster tenanter, og de er utelatt fra tabellene under, som ellers følger
-`clusters.sh`.
+`oidcIssuerUrl`, `needsPim`). Tabellene under viser tenant-klusterne. Plattformklusteret
+`aks-mgmt-01` står i begge registrene og `aks-potet-01` bare i `clusters.sh`. Ingen av dem har tenant-overlays.
+`clusters.sh` kan også inneholde testklustere som ikke inngår i tenantens miljøer.
 `COLOR_GROUP_CLUSTERS` i samme fil definerer lanene: hver farge = sandbox + ett test- + ett
 prod-kluster.
 
-> Kilde: https://docs.sky.fhi.no/get-started/connectedk8s/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/clusters.sh
+> Kilde: https://docs.sky.fhi.no/get-started/connectedk8s/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/clusters.sh · https://docs.sky.fhi.no/sk8/clusters.json · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/tenants/
 
 ### Sandbox
 
@@ -154,7 +154,7 @@ Go-CLI i infra-repoet (`utils/sk8/`), publisert som GitHub-release (`sk8/v*`-tag
   tenant-bruker må kjøre `sk8 cluster` i sin egen terminal, ikke fra en agent eller et skript uten TTY.
   `--pim`/`-p` aktiverer i stedet Owner på klusterets subscription (med `--justification` og
   `--duration-hours`) og gjelder ikke tenant-brukere. Docs beskriver `--skip-pim`; flagget finnes
-  ikke i release `sk8/v0.3.1`.
+  ikke i `sk8/v0.3.2`.
 - **`sk8 status --tenant <tenant>`** — sammenligner siste commit i GitOps-repoet
   (`FHIDev/Fhi.<Tenant>.GitOps`, eller repoet i OCI-artefaktets `org.opencontainers.image.source` når den finnes; via `gh`) med det Flux har deployet på gjeldende context
   (`Kustomization.status.lastAppliedOriginRevision` + readiness), og skanner `tn-<tenant>` for
@@ -170,7 +170,7 @@ Go-CLI i infra-repoet (`utils/sk8/`), publisert som GitHub-release (`sk8/v*`-tag
 `--tenant` husker sist brukte tenant. Bash-dispatcheren `ska` (`ska tenant new` →
 `scripts/tenant--new.sh`) er plattformteamets verktøy og ikke det samme som `sk8`.
 
-> Kilde: https://docs.sky.fhi.no/get-started/sk8-cli/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/sk8/README.md · https://docs.sky.fhi.no/internal/ska-cli/
+> Kilde: https://docs.sky.fhi.no/get-started/sk8-cli/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/sk8/README.md · https://docs.sky.fhi.no/internal/ska-cli/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/sk8/cmd/cluster.go
 
 ## k9s
 
