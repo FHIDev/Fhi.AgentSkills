@@ -1,6 +1,6 @@
 # Observability
 
-Hvert tenant-kluster kjører sin egen, komplette LGTM-stack: **Loki** (logger), **Mimir** (metrics) og **Grafana** (UI). **Tempo** (traces) er ikke bekreftet som tilgjengelig tenant-tjeneste — se [Tracing med Tempo](#tracing-med-tempo). **Alloy** kjører som DaemonSet på hvert kluster, samler logger og metrics og skriver dem til Loki og Mimir i samme kluster — det finnes ingen sentral ingestion på tvers av klustere. Grafana er inngangspunktet: Explore, Logs Drilldown, dashboards og alerts.
+Hvert tenant-kluster kjører sin egen, komplette LGTM-stack: **Loki** (logger), **Mimir** (metrics) og **Grafana** (UI). **Tempo** (traces) er ikke bekreftet som tilgjengelig tenant-tjeneste — se [Tracing med Tempo](#tracing-med-tempo). **Alloy** kjører som DaemonSet på hvert kluster, samler tenantens applikasjonslogger og metrics og sender dem til Loki og Mimir i samme kluster. Grafana er inngangspunktet: Explore, Logs Drilldown, dashboards og alerts.
 
 > Kilde: https://docs.sky.fhi.no/observability/ · https://docs.sky.fhi.no/internal/observability/alloy/
 
@@ -135,7 +135,7 @@ Hvert tenant-kluster har sin egen Grafana-instans, eksponert via plattformens `f
 
 Docs viser de samme `.skybert`-adressene, med to avvik: `grafana-02.green.skybert` for grønn prod (infra: `grafana-03`) og klusternavnet `aks-red-prod-01` (infra: `aks-red-prod-02`). Tabellen følger infra.
 
-Du logger inn med FHI-bruker (Entra ID) og lander i Grafana-organisasjonen som tilhører tenanten. Alerts settes opp av tenanten selv i egen org.
+Du logger inn med FHI-bruker (Entra ID) og lander i Grafana-organisasjonen som tilhører tenanten. Alerts settes opp av tenanten selv i egen org. Se [Varsling fra GitOps](#varsling-fra-gitops) for maler, kontaktpunkter og regler.
 
 > Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/fhinett.sh
 
@@ -157,19 +157,19 @@ Grafana er forhåndskonfigurert med et standard-dashboard (**Tenant Overview**) 
 
 ### Dashboards fra GitOps (ConfigMap)
 
-Du kan publisere dashboards fra Kubernetes ved å opprette en labelet `ConfigMap` i tenant-namespacet ditt (`tn-<tenant>`). En in-cluster controller (`grafana-dashboard-syncer`) watcher disse og upserter dashboardet i din Grafana-org via HTTP API. Typisk flyt: commit ConfigMap i GitOps-repoet → Flux applyer → syncer oppretter/oppdaterer dashboardet.
+Legg en `ConfigMap` med dashboardet i GitOps-repoet. Flux oppretter den i `tn-<tenant>`. `grafana-syncer` finner organisasjonen fra navnet (`tn-my-tenant` → `My Tenant`) og oppretter eller oppdaterer dashboardet. Synkronisering venter til organisasjonen finnes.
 
 | Krav | Detalj |
 |------|--------|
 | **Label (påkrevd)** | `skybert.fhi.no/grafana-dashboard: "true"` (kun ConfigMaps som matcher label-selektoren synkes) |
 | **Data-nøkkel (påkrevd)** | Nøyaktig `json` under `data:` (ren tekst). `binaryData` brukes ikke. |
 
-`data.json` kan være enten (1) klassisk dashboard-modell (må ha stabil `uid`, samt `title` og/eller `panels`) eller (2) full save-payload `{"dashboard": {...}, "folderUid": "..."}`. Synceren lagrer alltid med `overwrite: true`.
+Bruk en stabil `uid`. `data.json` kan være en klassisk dashboard-modell med `title` eller `panels` eller begge, eller en lagringsforespørsel med `{"dashboard": {...}, "folderUid": "..."}`. Synceren utelater `id` og `version` før den skriver til Grafana.
 
 | Annotasjon (valgfri) | Funksjon |
 |----------------------|----------|
-| `skybert.fhi.no/grafana-folder` | Sikrer at en mappe med gitt tittel finnes og lagrer dashboardet der. Verdien trimmes, maks 100 tegn, og saneres til `[a-zA-Z0-9 _\-.]`. |
-| `skybert.fhi.no/grafana-dashboard-org-home` | Truthy verdi (`true`/`1`/`yes`) setter dashboardet som org-hjem etter lagring. Bruk sparsomt. |
+| `skybert.fhi.no/grafana-folder` | Sikrer at en mappe med gitt tittel finnes og lagrer dashboardet der. Verdien trimmes, maks 100 tegn, og saneres til `[a-zA-Z0-9 _\-.]`. En gyldig mappeannotasjon overstyrer `folderUid`. |
+| `skybert.fhi.no/grafana-dashboard-org-home` | `true`, `1` eller `yes` gjør dashboardet til organisasjonens startside. Bruk på høyst ett dashboard. Docs sier at øvrige innstillinger beholdes. Synceren erstatter imidlertid objektet med bare `homeDashboardUID` i `spec`, og README advarer om at tema og tidssone kan bli nullstilt. Kontroller begge etterpå. |
 
 ```yaml
 apiVersion: v1
@@ -185,15 +185,48 @@ data:
       "title": "My service overview",
       "uid": "<tenant>-service-overview",
       "schemaVersion": 39,
-      "version": 1,
       "panels": []
     }
 ```
 
-**Atferd og begrensninger:**
-- **Resync hvert 5. minutt** — overskriver manuelle endringer gjort i Grafana-UI. Vil du redigere kun i UI, fjern ConfigMap (men da mister du GitOps-backup).
-- **Ingen auto-sletting** — sletting av ConfigMap (eller fjerning av label) fjerner ikke dashboardet i Grafana. Slett/omdøp manuelt i UI.
-- **Maks `data.json`: 900 000 bytes** (syncerens grense). Større payloads avvises ved validering. Kontakt `#ext-fhi-skybert` ved behov.
-- **Metrics i Mimir:** `syncer_dashboard_configmaps` og `syncer_malformed_dashboard_configmaps` (oppdateres hvert minutt).
+Maksimal størrelse på `data.json` for dashboards er **900 000 byte** i UTF-8. Kontakt `#ext-fhi-skybert` ved behov for større dashboards. Se [synkronisering og feil](#synkronisering-og-feil) for resynkronisering, sletting og målinger.
 
-> Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/grafana/base/dashboard-syncer.yaml
+> Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/grafana/base/grafana-syncer.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/grafana-syncer/README.md · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/grafana-syncer/internal/grafana/dashboards.go
+
+### Varsling fra GitOps
+
+**Eksperimentelt.** Gi plattformteamet beskjed før bruk. Legg objektene i `tn-<tenant>`.
+
+| Objekt | Label | Data |
+|---|---|---|
+| Varslingsmal (`ConfigMap`) | `skybert.fhi.no/grafana-notification-template: "true"` | `data.json` med gruppenavnet `name` og `content` med én eller flere Go-`define`-blokker. |
+| Kontaktpunkt (`Secret`) | `skybert.fhi.no/grafana-notification-channel: "true"` | `data.url` inneholder webhook-URL-en. |
+| Regelgruppe (`ConfigMap`) | `skybert.fhi.no/grafana-alert-rule: "true"` | `data.json` med `apiVersion` og nøyaktig én gruppe i `groups`. |
+
+**Kontaktpunkt.** Lagre webhook-URL-en i Key Vault og bruk [ExternalSecret](secrets.md). Legg labelen og annotasjonene under `spec.target.template.metadata` slik at de havner på den ferdige Secret-en. Hold URL-en utenfor Git.
+
+| Annotasjon på Secret | Påkrevd | Verdi |
+|---|---|---|
+| `skybert.fhi.no/grafana-channel-type` | Ja | `teams` eller `slack` |
+| `skybert.fhi.no/grafana-channel-name` | Ja | Tittelen på kontaktpunktet. Bruk samme verdi i regelens `notification_settings.receiver`. |
+| `skybert.fhi.no/grafana-template-title` | Nei | Navnet i `define` for tittelen |
+| `skybert.fhi.no/grafana-template-message` | Nei | Navnet i `define` for meldingsteksten |
+
+**Regelgruppe.** Eksporter én regelgruppe som JSON fra Grafana i riktig organisasjon og kluster. Gruppen krever `name`, `interval` (f.eks. `1m`), en ikke-tom `rules`-liste og `folder` med mindre du angir `skybert.fhi.no/grafana-folder` på ConfigMap-en. Annotasjonen har forrang.
+
+Loki og Mimir har miljøspesifikke datasource-UID-er som synceren viderefører. `orgID` og `orgId` ignoreres. Bruk en tidsserie for Loki-varsler. Hver regel må ha en `uid` på 1–40 tegn (A–Z, a–z, 0–9, `-` eller `_`). Én ugyldig UID gjør hele gruppen ugyldig.
+
+Én ConfigMap erstatter hele regelgruppen. Hold reglene pauset med `isPaused: true` til du har prøvd **Test** på kontaktpunktet i Grafana. En avvist synkronisering lar forrige gruppe stå.
+
+> Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/grafana-syncer/README.md · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/grafana/base/grafana-syncer.yaml
+
+### Synkronisering og feil
+
+`grafana-syncer` bruker GitOps-objektene på nytt hvert femte minutt. Endringer i Grafana kan da bli overskrevet. Fjerning av label, ConfigMap eller Secret sletter ikke Grafana-objektet. Nye navn på malgrupper eller kontaktpunkter oppretter nye objekter. Fjern foreldreløse objekter manuelt i Grafana.
+
+Ved feil, se **Failed Grafana object syncs** i **Tenant Overview** og hendelsen `SyncFailed` på objektet i Kubernetes. Kontroller manglende referanser mellom mal, kontaktpunkt og regel. Synceren prøver igjen ved neste synkronisering.
+
+- `syncer_failed_objects{kind,namespace,name}` er 1 ved varig feil og forsvinner ved vellykket synkronisering eller sletting av kildeobjektet.
+- `syncer_objects{kind,namespace}` teller `dashboard`, `template`, `channel` og `alertrule` omtrent hvert minutt. `syncer_dashboard_configmaps` teller de samme dashboardene og skal ikke summeres med dem. `syncer_malformed_dashboard_configmaps` viser lokale valideringsfeil for dashboards.
+
+> Kilde: https://docs.sky.fhi.no/observability/grafana/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/utils/grafana-syncer/README.md · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/grafana-default-dashboard.json

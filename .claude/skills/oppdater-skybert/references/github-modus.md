@@ -232,6 +232,9 @@ infra/globalnetworkpolicies/base/policies-red/*.yaml
 
 # Tenant-bootstrap (normativ struktur)
 tenants/*/base/{namespace,rolebinding,serviceaccount*,flux-kustomization}.yaml
+# Ved endret tenant-struktur, sjekk også om basen eller kluster-overlayet
+# laster CTP-filen, og hva scripts/tenant--bootstrap--yaml.sh genererer.
+tenants/*/base/ctp-gateway-fhinett.yaml
 
 # ResourceSet-basert tenant-bootstrap
 infra/tenant-bootstrap/base/*.yaml
@@ -264,16 +267,30 @@ scripts/lib/fhinett.sh
 # Andre scripts/lib/*.sh leses selektivt bare når de sources av en endret
 # tenant-scriptflyt og inneholder dokumentasjonsrelevant logikk.
 
-# sk8 Go-CLI (publisert som docs/get-started/sk8-cli.md): kun README og innebygd
-# klusterregister er signal. Publisert register: docs-repoets docs/sk8/clusters.json.
+# Sammenlign klusterregisteret med docs/sk8/clusters.json og tenant-overlayene.
+scripts/lib/clusters.sh
+
+# sk8 Go-CLI (docs/get-started/sk8-cli.md). Ved endret VERSION eller cluster.go,
+# kontroller berørte brukerflagg mot kildekoden for publisert sk8/v*-tag.
 # (Script-dispatcheren scripts/ska er et separat verktøy, dokumentert i docs/internal/ska-cli.md.)
 utils/coraza-proxy-wasm/**
 utils/sk8/README.md
+utils/sk8/VERSION
+utils/sk8/cmd/cluster.go
 utils/sk8/data/clusters.json
-# Kontrakten bak ConfigMap-dashboards i Grafana; hvilket image som kjører, står i
-# infra/grafana/base/dashboard-syncer.yaml og kluster-overlayenes patcher
+
+# Grafana-dashboards, varsling, målinger og feilhendelser. Sjekk image
+# i base og eventuelle avvik i kluster-overlayene mot dokumentert oppførsel.
 utils/grafana-syncer/README.md
-infra/grafana/base/dashboard-syncer.yaml
+utils/grafana-syncer/internal/grafana/dashboards.go
+infra/grafana/base/grafana-syncer.yaml
+scripts/lib/grafana-default-dashboard.json
+
+# Alloy: Følg fragmentene som faktisk lastes, og kontroller labels og
+# mottakere for tenant-data. Utelat ren plattformdrift. Udokumenterte
+# enkeltforsøk føres som VURDER inntil tenant-støtte er avklart.
+infra/alloy/*/config/*.alloy
+infra/alloy/*/kustomization.yaml
 
 # CloudNativePG — støttet tenant-komponent (operator, values, plugin-versjoner)
 infra/cloudnative-pg/**
@@ -299,7 +316,9 @@ infra/kube-state-metrics/base/*-values.yaml
 infra/skybert-system/base/*.yaml
 ```
 
-**Lavprioritet i infra (ikke hardt ekskludert):** `crds/`, `infra/alloy/`, `infra/loki/`, `infra/mimir/`, `infra/grafana/` (utover `patch-env.yaml`, `kustomization.yaml` og `base/dashboard-syncer.yaml` i mønsteret over), `infra/cert-manager/`, `infra/external-secrets/`, `infra/ingress-nginx/`, øvrige drifts-scripts, `scripts/FLOWS.md` og `scripts/skatlas/**` (intern script-dokumentasjon/SKAtlas-tooling — `FLOWS.md` kan konsulteres ved script-provenance, ikke dyplesing), samt `utils/**` utover Coraza-, sk8- og grafana-syncer-filene i mønsteret over (Go-kildekode, `utils/version-checker/`, `utils/grafana-airgapped/`) og `.github/workflows/utils-sk8-*.yaml`, samt `infra/gha-runner-system/`, `infra/gha-runners/` og `.github/workflows/test-arc-runners.yaml` (plattformens ARC-runnere; ingen tenant-docs), samt `talos/**`, `scripts/talos--apply.sh`, `.github/workflows/talos.yaml` og `**/aks-potet-01/**` (Talos-konfigurasjon og plattformkluster uten tenanter).
+**Lavprioritet i infra (ikke hardt ekskludert):** `crds/`, `infra/alloy/` (utover fragmentene og Kustomization-filene over), `infra/loki/`, `infra/mimir/`, `infra/grafana/` (utover `patch-env.yaml`, `kustomization.yaml` og `base/grafana-syncer.yaml` i mønsteret over), `infra/cert-manager/`, `infra/external-secrets/`, `infra/ingress-nginx/`, øvrige drifts-scripts, `scripts/FLOWS.md` og `scripts/skatlas/**` (intern script-dokumentasjon/SKAtlas-tooling — `FLOWS.md` kan konsulteres ved script-provenance, ikke dyplesing), samt `utils/**` utover Coraza-, sk8- og grafana-syncer-filene i mønsteret over (øvrig Go-kildekode, `utils/version-checker/`, `utils/grafana-airgapped/`) og `.github/workflows/utils-sk8-*.yaml`, samt `infra/gha-runner-system/`, `infra/gha-runners/` og `.github/workflows/test-arc-runners.yaml` (plattformens ARC-runnere; ingen tenant-docs), samt `talos/**`, `scripts/talos--apply.sh`, `.github/workflows/talos.yaml` og `**/aks-potet-01/**` (Talos-konfigurasjon og plattformkluster uten tenanter).
+
+**PoC-klustere har lav prioritet.** Dette gjelder `crds/tosl-k8s-poc-*/**` og `infra/*/tosl-k8s-poc-*/**` også når stiene matcher et filter over. Vurder dem ved FULL eller ved relevante treff i en inkrementell diff. Unngå egne oppslag ved hver kjøring. Ta bare med endringer som påvirker tenanter eller direkte motsier en generell påstand i skillen.
 
 **Ny tenant vs. innholdsendring:** `tenants/*/base/oci-repository.yaml` og `tenants/*/*/kustomization.yaml` (OCIRepository pr. tenant) og `infra/grafana/*/patch-orgs.yaml` (Entra-gruppe→org-mapping) endres typisk når en **ny tenant** legges til. Da følger de et allerede dokumentert mønster og gir normalt ingen skill-endring — og UUID-er/Entra-gruppe-IDer i `patch-orgs.yaml` filtreres bort per sikkerhetsreglene. Behandle dem kun som skill-relevante hvis selve mønsteret endres (nytt felt, ny provider, endret URL-konvensjon), ikke når en ny tenant-instans tilføyes.
 

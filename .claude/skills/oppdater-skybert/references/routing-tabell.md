@@ -63,6 +63,7 @@
 | `docs/get-started/sk8-cli.md` | `references/kubectl-access.md` (sk8-seksjonen; publisert brukerdokumentasjon: installasjon, `sk8 cluster` og PIM for tenant-brukere, `status`/`policies`/`suspend`/`resume`, registerkilder) |
 | `docs/internal/ska-cli.md` | `references/kubectl-access.md` — intern-merket (script-dispatcheren `scripts/ska`; Go-CLI-en `sk8` er separat og dekkes av `docs/get-started/sk8-cli.md` og `utils/sk8/`-raden) |
 | `docs/internal/kyverno-policies.md` | `references/kyverno-policies.md` — intern katalogside; feltnivå-sjekk mot skillens policytabeller |
+| `docs/internal/ctp-stuff.md` | `references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy` for prioritet og Flux-rekkefølge. Bruk manifestene i `policies-green` for navn, vilkår og unntak i `references/kyverno-policies.md`. |
 | `docs/internal/oci-signing.md` | `references/platform-architecture.md` — selektiv intern (Cosign-signering/verifisering av plattform-artifakter; disable-runbook er støy) |
 | `docs/internal/skybert-system.md` | `references/security.md`, `references/platform-architecture.md` — selektiv intern (ACR pull secret, tenant-RBAC-aggregering; Flux-admin/shared-KV/Bertil er støy) |
 | `docs/internal/metallb.md` | VURDER — plattformdrift uten tenant-impact (tenanter kan ikke lage LoadBalancer-Services); normalt utenfor scope |
@@ -75,6 +76,7 @@
 | `docs/internal/replace-cluster-in-place.md` | `references/security.md`, `references/persistence.md` — selektiv intern: tenant-eide federated credentials og datatap ved klusterutskifting; ikke kopier runbooken |
 | `docs/internal/component-versions.md` | VURDER — versjonsmatrise, endres hyppig; vurder lenking framfor kopiering |
 | `docs/internal/decisions/gatewayapi.md` | `references/hostnames-and-networking.md` — selektivt (Gateway API-retning); kombiner med `infra/envoy/` før konkrete påstander |
+| `docs/internal/decisions/storage.md` | `references/persistence.md#plattformens-lagringsvalg-internt` for plattformens interne lagringsvalg. Utelat vurderinger av fremtidig fysisk infrastruktur. |
 | `docs/internal/migrate-ingress-to-traefik.md` | Utenfor scope — infra har fjernet Traefik, så siden er utdatert |
 | `docs/miscellaneous/fhi-felles-cryptography.md` | Utenfor scope — bibliotekdokumentasjon, ikke plattformmekanisme (beholdt scope-beslutning) |
 
@@ -111,9 +113,12 @@
 | `infra/globalnetworkpolicies/base/policies-red/*.yaml` | `references/hostnames-and-networking.md`, `references/kyverno-policies.md` |
 | `infra/globalnetworkpolicies/<kluster>/*.yaml` | Normalt ingen routing — tenant-spesifikke unntak (order 500) følger mønsteret i `references/hostnames-and-networking.md#rød-sone`. Inneholder interne IP-er; kopieres aldri. Kun ved nytt mønster (ny order, ny selector-type, nytt plattform-unntak) → `references/hostnames-and-networking.md` |
 | `infra/envoy/**` | `references/hostnames-and-networking.md`, `references/platform-architecture.md` (Gateway API/Envoy-status, kun tenant-impact) |
-| `infra/envoy/base/*/ctp-gateway-*.yaml`, `infra/skybert-system/base/ctp-gateway-fhinett.yaml`, `tenants/*/base/ctp-gateway-fhinett.yaml` | `references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy` — TLS-standarder og PROXY protocol på Gatewayene; tell hvor mange tenant-baser som har CTP før påstander om tenantens `fhinett`-Gateway |
-| `utils/sk8/README.md`, `utils/sk8/data/clusters.json` | `references/kubectl-access.md` — sk8 Go-CLI + innebygd klusterregister (brukerdokumentasjon: `docs/get-started/sk8-cli.md`). Øvrig `utils/**` (Go-kode, `version-checker/`, `grafana-airgapped/`) er lavprioritet/støy |
-| `utils/grafana-syncer/README.md` | `references/observability.md` — kontrakten bak ConfigMap-dashboards. Alert-regler, kontaktpunkter og maler i samme README er bare relevante når `infra/grafana/base/dashboard-syncer.yaml` kjører `grafana-syncer`-imaget (ikke bare et enkelt kluster-overlay) |
+| `infra/envoy/base/*/ctp-gateway-*.yaml`, `infra/skybert-system/base/ctp-gateway-fhinett.yaml`, `tenants/*/base/ctp-gateway-fhinett.yaml` | `references/hostnames-and-networking.md#tls-standarder-og-clienttrafficpolicy` for TLS og PROXY protocol. Ved endret tenant-struktur, tell baser med CTP, kontroller innlasting i base og kluster-overlays og sammenlign med `scripts/tenant--bootstrap--yaml.sh`. |
+| `scripts/lib/clusters.sh`, `utils/sk8/README.md`, `utils/sk8/data/clusters.json`, `utils/sk8/VERSION`, `utils/sk8/cmd/cluster.go` | `references/kubectl-access.md` for klusterregister og sk8. Sammenlign med `docs/sk8/clusters.json` og `docs/get-started/sk8-cli.md`. Kontroller brukerflagg mot publisert tag. |
+| `crds/tosl-k8s-poc-*/**`, `infra/*/tosl-k8s-poc-*/**` | Lav prioritet også ved treff på andre mønstre. Vurder bare ved FULL eller relevante endringer, og rut til berørt emne kun ved konkret tenant-effekt eller direkte feil i en generell påstand. |
+| `utils/grafana-syncer/internal/grafana/dashboards.go` | `references/observability.md#dashboards-fra-gitops-configmap` for lagring av dashboards og org-innstillinger. Kontroller koden for imaget i bruk mot docs og README. |
+| `utils/grafana-syncer/README.md`, `infra/grafana/base/grafana-syncer.yaml`, `scripts/lib/grafana-default-dashboard.json` | `references/observability.md#grafana` for dashboards, varsling, målinger og feilsøking. Kontroller hvilket image basen bruker og om kluster-overlays overstyrer det. |
+| `infra/alloy/*/config/*.alloy`, `infra/alloy/*/kustomization.yaml` | `references/observability.md` for aktive fragmenter, labels og mottakere som påvirker tenanter. Utelat ren plattformdrift. Før udokumenterte enkeltforsøk som VURDER til støtte er avklart. |
 
 ### Retningslinje-repo (Fhi.Guidelines)
 
