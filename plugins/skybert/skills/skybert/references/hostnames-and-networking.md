@@ -202,7 +202,7 @@ Et farget (color) klusterpar (test + prod) deler samme nettverksregler — test 
 | Gul | Foreløpig ingen restriksjoner. Utgående trafikk er åpen, men dette kan endre seg etter hvert som plattformen modnes. |
 | Rød | Streng egress-kontroll — se [Rød sone](#rød-sone). |
 
-Gjelder **alle klustere**, også grønn og gul: GlobalNetworkPolicy `deny-nfs-egress` (order 900) blokkerer TCP 2049 fra `tn-*`-namespaces, slik at tenanter ikke kan montere NFS-sharet selv. Kyverno-policyen `limit-calico-netpol-order` (Enforce) krever `spec.order >= 1000` på Calico `NetworkPolicy` i `tn-*`, slik at tenanter ikke kan overstyre NFS-forbudet (lavere order vinner). `default-allow-tenant-egress` (order 1200) tillater øvrig egress; i rød sone stopper `base-tenant-egress` (order 800) trafikk som ikke allerede er tillatt.
+Gjelder **alle tenant-klustere**, også grønn og gul: GlobalNetworkPolicy `deny-nfs-egress` (order 900) blokkerer TCP 2049 fra `tn-*`-namespaces, slik at tenanter ikke kan montere NFS-sharet selv. Kyverno-policyen `limit-calico-netpol-order` (Enforce) krever `spec.order >= 1000` på Calico `NetworkPolicy` i `tn-*`, slik at tenanter ikke kan overstyre NFS-forbudet (lavere order vinner). `default-allow-tenant-egress` (order 1200) tillater øvrig egress; i rød sone stopper `base-tenant-egress` (order 800) trafikk som ikke allerede er tillatt.
 
 Merk, på grønn begrenser en native `NetworkPolicy` ikke egress. Calico evaluerer den på order 1000 med bare Allow-regler, og trafikk den ikke treffer, går videre til `default-allow-tenant-egress`. En egress-lås i en tenant er derfor en Calico `NetworkPolicy` (`crd.projectcalico.org/v1`) med order 1000–1199 som slutter med `action: Deny`. Ingress er annerledes: grønn har ingen ingress-GNP for `tn-*`, så den implisitte avvisningen i en native ingress-policy holder.
 
@@ -223,7 +223,7 @@ Merk, på grønn begrenser en native `NetworkPolicy` ikke egress. Calico evaluer
 | `alloy-otlp-egress` | Egress | 500 | Tillater TCP fra `tn-*` til Alloy på 4317/4318 |
 | `<ns>-internal-egress` | Egress | 600 | Kyverno-generert; tillater trafikk innen eget namespace uten protokollfilter |
 | `base-tenant-egress` | Egress | 800 | Tillater DNS (UDP 53 til kube-dns i `kube-system`), deretter Deny |
-| `deny-nfs-egress` | Egress | 900 | Blokkerer TCP 2049 (alle klustere) |
+| `deny-nfs-egress` | Egress | 900 | Blokkerer TCP 2049 (alle tenant-klustere) |
 | `<ns>-internal-ingress` | Ingress | 1200 | Kyverno-generert; tillater trafikk innen eget namespace uten protokollfilter, etter tenantens ingress-policyer |
 | `base-tenant-ingress` | Ingress | 1201 | Tillater TCP fra namespacene `ingress-nginx` og `envoy-gateway-system`, deretter Deny |
 
@@ -231,8 +231,9 @@ Begge røde kluster-overlays inkluderer disse basene. Docs beskriver en forskjel
 
 **Unntak opprettes av plattformteamet** som GlobalNetworkPolicy med `order: 500` (evalueres før base-policyene). Ikke self-service — kontakt `#ext-fhi-skybert`:
 
-- **Egress** til spesifikke IP-ranges/porter. **Kun IP/CIDR** støttes (ikke L7/hostname-basert), så tjenester som Microsoft eller GitHub krever store IP-blokker.
+- **Egress** til spesifikke IP-ranges/porter. For eksterne tjenester støttes **kun IP/CIDR** (ikke L7/hostname-basert), så tjenester som Microsoft eller GitHub krever store IP-blokker.
 - **Ingress** mellom tenant-namespaces (f.eks. en tjeneste i ett `tn-*`-namespace som skal nå en tjeneste i et annet).
+- **Egress til en annen tenants `fhinett`-Gateway** kan åpnes mot Envoy-podene til den Gatewayen i stedet for mot IP-er. Et unntak på `aks-red-test-02` velger podene i `envoy-gateway-system` på labelene `gateway.envoyproxy.io/owning-gateway-name` og `gateway.envoyproxy.io/owning-gateway-namespace` og åpner TCP 10443. Avklar mål og port med plattformteamet.
 - **Entra ID-pålogging:** `shared-egress-to-entra` tillater 443/TCP til Entra ID login-ranges for namespaces med labelen `skybert.fhi.no/needs-entra-login=true`. Plattformteamet setter labelen; tenanter setter ikke namespace-labels selv. Docs krever i tillegg samme label på podene som trenger åpningen. GNP-en i infra velger bare på namespace-labelen, så åpningen gjelder i dag alle pods i namespacet. Sett likevel `needsEntraLogin: true` på SkybertApp ([Networking](skybertapp-crd.md#networking)), eller labelen i pod-template på egne Deployments, StatefulSets, Jobs og CronJobs, slik docs sier.
 - **API-server:** `shared-egress-to-apiserver` tillater TCP til kube-apiserver for pods med labelen `skybert.fhi.no/needs-apiserver=true` i `tn-*`-namespaces med samme label. Namespace-labelen settes av plattformteamet på forespørsel. Pod-labelen settes med `needsApiserver: true` på SkybertApp ([Networking](skybertapp-crd.md#networking)), eller i pod-template på rå workloads i GitOps-repoet; Kyverno `restrict-apiserver-pod-label` godtar den bare når den innføres av `flux-reconciler` eller Crossplane, ikke med `kubectl`.
 - **CloudNativePG:** namespace-labelen `skybert.fhi.no/needs-cnpg=true` aktiverer GNP-ene operatoren og backup trenger — se [Persistence — Rød sone](persistence.md#rød-sone-globalnetworkpolicies).
@@ -241,7 +242,7 @@ Begge røde kluster-overlays inkluderer disse basene. Docs beskriver en forskjel
 
 **Gateway API:** `base-tenant-ingress` slipper inn TCP fra `envoy-gateway-system`, der Envoy-podene til de delte Gatewayene og tenantens `fhinett`-Gateway kjører. `ListenerSet`/`HTTPRoute` og beta-SkybertApp med `network: fhinett` eller `helsenett` når dermed podene på rød; `internett` finnes ikke der.
 
-> Kilde: https://docs.sky.fhi.no/build/environments/ · https://docs.sky.fhi.no/internal/global-network-policies/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/globalnetworkpolicies/base/policies-red/
+> Kilde: https://docs.sky.fhi.no/build/environments/ · https://docs.sky.fhi.no/internal/global-network-policies/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/globalnetworkpolicies/base/policies-red/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/globalnetworkpolicies/aks-red-test-02/
 
 ## Egress-IP (tillatt utgående trafikk fra clusterne)
 

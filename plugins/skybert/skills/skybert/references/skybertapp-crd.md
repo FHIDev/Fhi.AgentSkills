@@ -191,14 +191,15 @@ Compositionen velger cert-manager-issuer bare ut fra hostnavnet, ikke `network`:
 Når `metrics` er satt, legger compositionen `prometheus.io/scrape: "true"`, `prometheus.io/port`
 og ev. `prometheus.io/path`/`prometheus.io/scheme` på pod-template. Seriene rutes til tenantens
 Mimir-org av `cortex-tenant` (på `namespace`-labelen). I Grafana finner du appens metrics ved å
-filtrere på labelen `app=<metadata.name>`. Se [Metrics med Mimir](observability.md#metrics-med-mimir).
+filtrere på labelen `app=<metadata.name>`. Eksponerer appen selv en label med navnet `app`, kan
+filteret bomme — se [Metrics med Mimir](observability.md#metrics-med-mimir).
 
 ```yaml
 metrics:
   port: 9090
 ```
 
-> Kilde: https://docs.sky.fhi.no/workloads/skybertapp/references/skybertapp/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/mimir/base/cortex-tenant-0.8.0-values.yaml
+> Kilde: https://docs.sky.fhi.no/workloads/skybertapp/references/skybertapp/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/mimir/base/cortex-tenant-0.8.0-values.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/alloy/
 
 ### Configuration
 

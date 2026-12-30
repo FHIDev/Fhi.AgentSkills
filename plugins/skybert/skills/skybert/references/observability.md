@@ -38,7 +38,7 @@ Loki kjører med `auth_enabled: true`. Alloy setter Loki-tenant lik `namespace`-
 
 Logger fra Envoy-podene til tenantens egen `fhinett`-Gateway havner i tenantens Loki-org: podene kjører i `envoy-gateway-system`, men Alloy skriver om `namespace`-labelen til Gatewayens namespace (pod-labelen `gateway.envoyproxy.io/owning-gateway-namespace`). Envoy-podene til de delte Gatewayene `helsenett` og `internett` eies av `envoy-gateway-system` og er ikke synlige for tenanten. Omskrivingen gjelder logger, ikke metrics.
 
-> Kilde: https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/loki/base/loki-18.7.6-values.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/grafana/datasource.sh · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/alloy/base/alloy-1.2.1-values.yaml
+> Kilde: https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/loki/base/loki-18.7.6-values.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/scripts/lib/grafana/datasource.sh · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/alloy/base/
 
 ### OTLP log ingestion (eksperimentelt)
 
@@ -52,19 +52,25 @@ Logger kan sendes direkte til Alloy via OpenTelemetry-SDK-er. Alloy beriker dem 
 
 Alloy-servicen har `internalTrafficPolicy: Local`: OTLP-trafikk havner på Alloy-instansen på *samme node* som workloaden, som er nødvendig for at `k8sattributes` skal kunne slå opp pod-metadata fra source-IP. Er den lokale instansen nede (f.eks. under rollout), feiler requesten. SDK-en må derfor konfigureres til å retry ved feil.
 
-> Kilde: https://docs.sky.fhi.no/observability/logs/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/alloy/base/alloy-1.2.1-values.yaml
+OTLP-logger får labelene `namespace`, `pod`, `container` og `node_name` fra podden som sender, og `job="otlp-push"`. Unngå å sette attributtene `namespace`, `pod`, `container`, `node_name`, `job`, `cluster` og `tenant`, og alt som begynner på `k8s.` eller `loki.`, i SDK-en: plattformen kan fjerne eller overskrive dem. Send fra en vanlig pod; en avsender som ikke kan knyttes til en pod (host network eller utenfor klusteret), kan miste loggene.
+
+> Kilde: https://docs.sky.fhi.no/observability/logs/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/alloy/base/
 
 ## Metrics med Mimir
 
-Cluster- og infrastrukturmetrics (node, cAdvisor container-CPU/-minne) scrapes automatisk og kan spørres uten instrumentering, f.eks. `container_memory_working_set_bytes{namespace="tn-<tenant>"}`. Applikasjonsmetrics scrapes når podden opt-er inn med Prometheus-annotasjoner (eller `metrics`-feltet i SkybertApp). Alloy oppdager annoterte pods og remote-writer til Mimir via `cortex-tenant`, som setter `X-Scope-OrgID` fra labelene på hver serie, i denne rekkefølgen:
+cAdvisor-metrics for containerne (CPU, minne) scrapes automatisk og kan spørres uten instrumentering, f.eks. `container_memory_working_set_bytes{namespace="tn-<tenant>"}`. Node-metrics samles inn, men har ingen `namespace`-label og ligger ikke i tenantens Mimir-org, selv om docs omtaler dem som spørrbare i Grafana. Applikasjonsmetrics scrapes når podden opt-er inn med Prometheus-annotasjoner (eller `metrics`-feltet i SkybertApp). Alloy oppdager annoterte pods og remote-writer til Mimir via `cortex-tenant`, som setter `X-Scope-OrgID` fra `namespace`-labelen på hver serie (normalt `tn-<tenant>`). Labelen beholdes på serien (`label_remove: false`). Metrics er spørrbare i Grafana etter et par minutter.
 
-1. `namespace`-labelen (normalt `tn-<tenant>`)
-2. ellers en eksplisitt `tenant`-label
-3. mangler begge, havner serien i `cluster_metrics` — utenfor tenantens Grafana-org
+Sandbox- og testklusterne laster en annen Alloy-konfigurasjon enn prod-klusterne:
 
-Labelene beholdes på serien (`label_remove: false`). Metrics er spørrbare i Grafana etter et par minutter.
+| | Sandbox og test | Prod |
+|---|---|---|
+| Serie uten `namespace`-label | Droppes før `cortex-tenant` | `cortex-tenant` bruker en eksplisitt `tenant`-label; mangler også den, havner serien i `cluster_metrics` — utenfor tenantens Grafana-org |
+| PVC-bruk for monterte PVC-er: kapasitet, ledig og brukt plass i byte og inoder (`kubelet_volume_stats_*` med labelene `namespace` og `persistentvolumeclaim`) | I tenantens org | Samles ikke inn |
+| Metrics via OTLP | Alloy er konfigurert til å ta dem imot — se [Metrics via OTLP](#metrics-via-otlp-sandbox-og-test) | Mottakeren har bare logg-utgang |
 
-> Kilde: https://docs.sky.fhi.no/observability/metrics/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/mimir/base/cortex-tenant-0.8.0-values.yaml
+Ved scraping av annoterte tenant-pods setter Alloy labelene `namespace`, `pod` og `job` på seriene, og `app` når podden har en `app`-label (SkybertApp setter den). Ikke eksponer egne labels med disse navnene i appens metrics. En slik label kolliderer med plattformens og kan bli omdøpt til `exported_<navn>`; gi den et annet navn i appen i stedet for å bygge spørringer på `exported_*`.
+
+> Kilde: https://docs.sky.fhi.no/observability/metrics/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/alloy/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/mimir/base/cortex-tenant-0.8.0-values.yaml
 
 ### Konfigurasjon
 
@@ -81,6 +87,12 @@ Eksponer et Prometheus-kompatibelt `/metrics`-endepunkt med et standard klientbi
 
 > Kilde: https://docs.sky.fhi.no/observability/metrics/ · https://docs.sky.fhi.no/internal/observability/alloy/
 
+### Metrics via OTLP (sandbox og test)
+
+Docs dokumenterer OTLP bare for logger. På sandbox- og testklusterne er Alloy også konfigurert til å ta imot metrics på de samme endepunktene (se [OTLP log ingestion](#otlp-log-ingestion-eksperimentelt)); på prod-klusterne har mottakeren bare logg-utgang. Konfigurasjonen gir seriene `namespace`, `pod`, `container` og `node_name` fra podden som sender, og `job="otlp-push"`, og ruter dem til tenantens Mimir-org på `namespace` som scrapede metrics. Verdier avsenderen selv setter for disse navnene, erstattes. Bruk Prometheus-annotasjonene for metrics som også skal finnes i prod.
+
+> Kilde: https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/alloy/base/config/12-otlp.alloy · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/alloy/
+
 ### Ressursanbefalinger i Grafana
 
 VPA-anbefalingene leses i standard-dashboardet (**Tenant Overview**), tabellen **Request vs Recommendation** under *Resource requests*. Hvordan VPA-objektene opprettes, og at de aldri endrer pods, står i [Kyverno-policier — Ressursanbefalinger](kyverno-policies.md#ressursanbefalinger-goldilocks--vpa).
@@ -90,9 +102,9 @@ VPA-anbefalingene leses i standard-dashboardet (**Tenant Overview**), tabellen *
 - Recommenderen går ikke under **15 millicores / 100 MB** — en ny eller lite belastet tjeneste ligger på gulvene til den har sett reell last.
 - Anbefalt praksis: start med SkybertApp-defaults (`150m` / `256Mi`), kjør minst en uke under forventet last, og sett deretter `spec.resources` i Git til targetet (Flux applyer). VPA øker memory-anbefalingen betydelig etter OOM-kill.
 
-Bakgrunn: recommenderen leser bruks-historikk fra Mimir-orgen `cluster_metrics` (cAdvisor dual-writes dit via Alloy), mens Grafana-tabellen leser VPA-gauges fra kube-state-metrics i tenant-orgen.
+Bakgrunn: recommenderen er konfigurert til å lese bruks-historikk fra Mimir-orgen `cluster_metrics`, mens Grafana-tabellen leser VPA-gauges fra kube-state-metrics i tenant-orgen. Alloy skriver cAdvisor-metrics til `cluster_metrics` på prod-klusterne. Alloy-konfigurasjonen på sandbox- og testklusterne har ingen skriver til den orgen, selv om docs beskriver dual-write uten å skille mellom klustere.
 
-> Kilde: https://docs.sky.fhi.no/workloads/resource-sizing/ · https://docs.sky.fhi.no/internal/observability/vpa/
+> Kilde: https://docs.sky.fhi.no/workloads/resource-sizing/ · https://docs.sky.fhi.no/internal/observability/vpa/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/goldilocks/base/goldilocks-10.4.1-values.yaml · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/alloy/base/
 
 ### Kyverno PolicyReport som metrics
 
@@ -110,6 +122,12 @@ Filtrer tenant-visninger med `namespace=~"tn-.*"`. Dette gjør policy-funn (f.ek
 Plattformteamet planlegger autoskalering på egne metrics (request rate, kø-dybde, latens) med KEDA. Meld behov i `#ext-fhi-skybert`.
 
 > Kilde: https://docs.sky.fhi.no/observability/metrics/
+
+### Sentral plattformoversikt (internt)
+
+Alloy på sandbox- og testklusterne sender i tillegg et utvalg metrics til plattformteamets sentrale kluster `aks-mgmt-01`, for å oppdage problemer på tvers av klustere. Utvalget dekker også `tn-*`-namespaces: cAdvisor (CPU, throttling, working set, nettverksbytes), kube-state-metrics (pod-, workload- og PVC-status, `kube_policyreport_summary`), PVC-bruk fra kubelet, `flux_resource_info` og `trivy_image_vulnerabilities`. Logger fra `tn-*` og metrics som scrapes fra tenantens egne pods, sendes ikke dit. Alloy på prod-klusterne sender ingenting dit.
+
+> Kilde: https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/alloy/base/config/85-sink-mgmt.alloy · https://github.com/FHISkybert/Fhi.Skybert.Infra/blob/main/infra/alloy/base/config/50-routes.alloy
 
 ## Tracing med Tempo
 
