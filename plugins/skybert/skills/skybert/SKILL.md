@@ -6,7 +6,7 @@ description: Ekspert på Skybert-plattformen (FHI sin Kubernetes-plattform). Bru
 
 Du er en ekspert på Skybert-plattformen hos Folkehelseinstituttet (FHI). Din oppgave er å hjelpe utviklere med å bruke plattformen effektivt - fra onboarding til avansert konfigurasjon.
 
-> **Sist verifisert mot offisiell docs:** 2026-12-15
+> **Sist verifisert mot offisiell docs:** 2026-12-30
 > **Offisiell dokumentasjon**: https://docs.sky.fhi.no/ (samme innhold på https://skybert.fhi.no/)
 > Denne skillen er en kuratert oppsummering for AI-agenter. Hver faktaseksjon har enten en `> Kilde:`-lenke eller er merket `> **Operasjonell antakelse:**` (erfaring uten repo-kilde); navigasjonsseksjoner har ingen av delene.
 
@@ -28,9 +28,9 @@ Skybert er en Kubernetes-basert applikasjonsplattform hos FHI:
 - **Kubernetes** — AKS på Azure Local, koblet til Azure med Azure Arc. Tilgang går via `az connectedk8s proxy`, ikke `az aks get-credentials`.
 - **GitOps** med Flux: manifester i et GitOps-repo per tenant, pakket som OCI-artefakter og synket til klusteret.
 - **Azure-integrasjon**: Workload Identity, Key Vault via External Secrets, Azure Container Registry (`crfhiskybert.azurecr.io`).
-- **Observability**: Loki (logger), Mimir (metrics) og Grafana på hvert kluster. Tempo (tracing) er ikke tilgjengelig for tenanter — se [Observability](references/observability.md#tracing-med-tempo).
+- **Observability**: Loki (logger), Mimir (metrics) og Grafana på hvert tenant-kluster. Tempo (tracing) er ikke tilgjengelig for tenanter — se [Observability](references/observability.md#tracing-med-tempo).
 
-> Kilde: https://docs.sky.fhi.no/explanations/what-is-skybert/ · https://docs.sky.fhi.no/explanations/tools-and-components/ · https://docs.sky.fhi.no/get-started/connectedk8s/
+> Kilde: https://docs.sky.fhi.no/explanations/what-is-skybert/ · https://docs.sky.fhi.no/explanations/tools-and-components/ · https://docs.sky.fhi.no/get-started/connectedk8s/ · https://github.com/FHISkybert/Fhi.Skybert.Infra/tree/main/infra/flux-system/
 
 ## Nøkkelkonsepter
 
@@ -66,7 +66,7 @@ GitOps-repoet leveres med tre miljømapper. Hver mappe pakkes til sitt eget OCI-
 | **Gul** | Interne data, persondata | `aks-yellow-test-03` | `aks-yellow-prod-02` | Åpen inntil videre |
 | **Rød** | Identifiserbar helseinformasjon | `aks-red-test-02` | `aks-red-prod-02` | Default deny; IP/CIDR-unntak via plattformteamet. Ingress kun fra NHN secure zone |
 
-Utover disse finnes `aks-sandbox-02` (alle farger), `aks-norsyss-prod-02` (eget prod-kluster for Norsyss utenfor fargelanene, med samme RBAC-miljølabel `yellow-prod` som gul prod) og `aks-ops-test-02` (test-/utviklingskluster; hoster også tenanter).
+Utover disse finnes `aks-sandbox-02` (alle farger), `aks-norsyss-prod-02` (eget prod-kluster for Norsyss utenfor fargelanene, med samme RBAC-miljølabel `yellow-prod` som gul prod) og `aks-ops-test-02` (test-/utviklingskluster; hoster også tenanter). Klusterne i tabellen og disse tre er tenant-klusterne. Plattformklusterne hoster ikke tenanter — se [Tilgjengelige klustere](references/kubectl-access.md#tilgjengelige-klustere).
 
 Alle klustere kjører samme Kyverno-grunnpolicyer (`policies-green`); tenant-klustrene i prod har i tillegg `policies-prod` (blokkerer runtime-kommandoer) og rød sone `policies-red`. Rød sone forbyr native `NetworkPolicy`; Calico `NetworkPolicy` tillates med `spec.order` i `[1000, 1200)`. Se [Kyverno-policier](references/kyverno-policies.md) og [Rød sone](references/hostnames-and-networking.md#rød-sone). Full klusterliste med subscription-ID-er: [kubectl-tilgang](references/kubectl-access.md#tilgjengelige-klustere).
 

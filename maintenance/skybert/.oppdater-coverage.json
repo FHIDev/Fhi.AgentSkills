@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T13:48:24Z",
-  "docsCommit": "4cf309c028162d6f242e753259a8765a760a12ab",
-  "skillContentHash": "540e9ab26f5857737785bc2fde64ca5230db389c96cd123b4c24908d7d7af837",
+  "generatedAt": "2026-12-30T14:33:14Z",
+  "docsCommit": "149708bd528f6cca5f02ac3060ee16093016a418",
+  "skillContentHash": "1291acd2bb71241edf4f9b1b2a500c86aee42851324656ba5c6c8f1e348cfd04",
   "pages": [
     {
       "path": "docs/auth/index.md",
@@ -379,10 +379,11 @@
       "coveredIn": [
         "references/observability.md#observability",
         "references/observability.md#otlp-log-ingestion-eksperimentelt",
-        "references/observability.md#metrics-med-mimir"
+        "references/observability.md#metrics-med-mimir",
+        "references/observability.md#sentral-plattformoversikt-internt"
       ],
       "coverage": "komplett",
-      "missing": ""
+      "missing": "Docs beskriver pipelinen prod-klusterne laster (base/legacy): OTLP bare for logger, node exporter til cortex-tenant, cAdvisor dual-write. Sandbox og test laster base/config/, som avviker. Skillen følger infra per klustergruppe (åpen post docs-infra-alloy-pipeline)."
     },
     {
       "path": "docs/internal/observability/grafana.md",
@@ -418,7 +419,7 @@
         "references/observability.md#ressursanbefalinger-i-grafana"
       ],
       "coverage": "komplett",
-      "missing": ""
+      "missing": "Docs beskriver dual-write til cluster_metrics uten å skille mellom klustere; infra har skriveren bare i base/legacy. Skillen følger infra (åpne poster docs-infra-alloy-pipeline og vpa-historikk-cluster-metrics)."
     },
     {
       "path": "docs/internal/oci-signing.md",
@@ -634,10 +635,11 @@
       "path": "docs/observability/metrics.md",
       "topic": "Mimir, prometheus.io-annotasjoner, KEDA planlagt",
       "coveredIn": [
-        "references/observability.md#metrics-med-mimir"
+        "references/observability.md#metrics-med-mimir",
+        "references/observability.md#metrics-via-otlp-sandbox-og-test"
       ],
       "coverage": "komplett",
-      "missing": ""
+      "missing": "Docs sier at node-metrics kan spørres i Grafana; de har ingen namespace-label og ligger ikke i tenant-orgen på noe kluster. Skillen følger infra og nevner avviket (åpen post docs-infra-alloy-pipeline)."
     },
     {
       "path": "docs/observability/tracing.md",
@@ -749,7 +751,7 @@
         "references/skybertapp-crd.md"
       ],
       "coverage": "komplett",
-      "missing": "Feltdekning (inkl. needsApiserver og needsEntraLogin) og issuer-utvalg kontrollert mot beta-XRD/-composition. Docs-infra-avvik: network påkrevd mot XRD-default (åpen post docs-infra-network-required)."
+      "missing": "Feltdekning (inkl. needsApiserver og needsEntraLogin) og issuer-utvalg kontrollert mot beta-XRD/-composition. Docs-infra-avvik: network påkrevd mot XRD-default (åpen post docs-infra-network-required). Docs' filterråd app=<metadata.name> tar ikke høyde for apper som selv eksponerer en app-label; skillen har forbeholdet."
     },
     {
       "path": "docs/workloads/waf/examples.md",
