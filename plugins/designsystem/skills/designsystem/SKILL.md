@@ -18,7 +18,7 @@ Bruk FHI Designsystem i egne prosjekter. Designsystemet er basert på standard w
 > **Versjonsbehandling:**
 > - **Sjekk alltid prosjektets `package.json` for `@folkehelseinstituttet/designsystem` FØR du svarer.** Gi ikke detaljert API-råd før versjon er fastslått. Kun hvis `package.json` ikke er tilgjengelig → be brukeren oppgi versjon.
 > - **Fast path (latest):** Hvis versjonen matcher versjonen i `<!-- Basert på ... -->` øverst → svar direkte fra dette dokumentet og referansefilene. Ikke les `versions/`. Unntak: spørsmål som eksplisitt gjelder migrering, eldre versjoner eller støttepolicy — da leses [`versions/INDEX.md`](versions/INDEX.md) og [`versions/GUIDE.md`](versions/GUIDE.md) uansett.
-> - **Eldre versjon:** Les [`versions/INDEX.md`](versions/INDEX.md), finn tilhørende delta-fil og les den. Delta-fil overstyrer motstridende informasjon i dette dokumentet.
+> - **Eldre versjon:** Les [`versions/INDEX.md`](versions/INDEX.md) og [`versions/FEATURES.md`](versions/FEATURES.md), og delta-filen for minoren når den finnes (en eldre patch i samme minor som latest har ingen). Delta-fil overstyrer motstridende informasjon i dette dokumentet.
 > - **Versjon utenfor support window:** Best effort, anbefal oppgradering.
 > - Se [`versions/GUIDE.md`](versions/GUIDE.md) for fullstendig beslutningsflyt og svarformat.
 
@@ -29,6 +29,11 @@ Bruk FHI Designsystem i egne prosjekter. Designsystemet er basert på standard w
 ```bash
 npm install @folkehelseinstituttet/designsystem
 ```
+
+Pakken har peerDependency `lit ~3.2.0`. Komponentenes publiserte JavaScript
+har Lit bundlet og importerer ikke prosjektets `lit`. Bruker prosjektet
+selv en annen `lit`-versjon (f.eks. 3.3.0), kan `npm install` likevel
+stoppe med `ERESOLVE` på peer-kravet.
 
 ### Theme CSS (påkrevd)
 
@@ -90,7 +95,7 @@ For React, Angular eller Blazor, se [Rammeverk-oppsett](references/framework-set
 | Kategori | Komponent | Beskrivelse |
 |----------|-----------|-------------|
 | Form | [`fhi-button`](references/components/fhi-button.md) | Knapp med farger, varianter og størrelser |
-| Form | [`fhi-text-input`](references/components/fhi-text-input.md) | Tekstfelt med label, hjelpetekst, validering og ikon-slots (`start`/`end`, fra v0.35.0) |
+| Form | [`fhi-text-input`](references/components/fhi-text-input.md) | Tekstfelt med label, hjelpetekst, feilstatus og ikon-slots (`start`/`end`, fra v0.35.0) |
 | Form | [`fhi-text-area`](references/components/fhi-text-area.md) | Tekstområde for flere linjer — fra v0.45.0 |
 | Form | [`fhi-date-input`](references/components/fhi-date-input.md) | Datofelt med kalender (YYYY-MM-DD) |
 | Form | [`fhi-checkbox`](references/components/fhi-checkbox.md) | Avkrysningsboks |
@@ -132,7 +137,7 @@ For React, Angular eller Blazor, se [Rammeverk-oppsett](references/framework-set
 
 ## Instruksjoner for Claude
 
-1. **Versjon**: Følg **Versjonsbehandling** øverst i dokumentet (fast path for latest; delta-fil for eldre versjoner).
+1. **Versjon**: Følg **Versjonsbehandling** øverst i dokumentet (fast path for latest; `FEATURES.md` og eventuell delta-fil for eldre versjoner).
 2. **Komponent**: Les referansefilen under `references/components/` for den aktuelle komponenten.
 3. **Forms**: Les [Form-bruk](references/form-usage.md) for FormData-integrasjon.
 4. **Design tokens**: Les [Design tokens](references/design-tokens.md) for riktige token-navn.

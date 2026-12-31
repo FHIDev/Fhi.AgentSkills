@@ -1,6 +1,6 @@
 {
   "skill_name": "designsystem",
-  "description": "Svar-evals: regresjonstest for designsystem-skillen. Kjøres som del av steg 9 i oppdater-designsystem (se kontraktsjekker.md). Les skillen slik en agent ville gjort (følg versjonsrutingen i SKILL.md) og sammenlign svaret med expected_output. Fasit er skrevet mot v0.40.0-baseline (eval 8 mot v0.45.3, eval 9–18 mot v0.52.2) — hvis en ny versjon endrer riktig svar, oppdater fasiten og begrunn hvorfor.",
+  "description": "Svar-evals: regresjonstest for designsystem-skillen. Kjøres som del av steg 9 i oppdater-designsystem (se kontraktsjekker.md). Les skillen slik en agent ville gjort (følg versjonsrutingen i SKILL.md) og sammenlign svaret med expected_output. Fasit er skrevet mot v0.40.0-baseline (eval 8 mot v0.45.3, eval 9–23 mot v0.52.2) — hvis en ny versjon endrer riktig svar, oppdater fasiten og begrunn hvorfor.",
   "evals": [
     {
       "id": 1,
@@ -126,6 +126,41 @@
       "name": "label-farge-eldre-patch-0-52-1",
       "prompt": "package.json sier \"@folkehelseinstituttet/designsystem\": \"0.52.1\". Vi har <fhi-label color=\"var(--fhi-color-neutral-text-subtle)\" class=\"feil\"> og CSS-regelen .feil { color: var(--fhi-color-danger-text-default); }. Hvilken farge får teksten?",
       "expected_output": "Skal følge versjonsrutingen siden 0.52.1 ikke er latest (0.52.2): raden for 0.52.x i versions/INDEX.md viser til referansefilene og FEATURES.md for det som er innført etter brukerens patch. Skal svare at color-attributtet vinner i 0.52.1, slik at teksten får fargen fra attributtet, og at den eksterne CSS-regelen vinner fra 0.52.2. Skal bruke standard svarformat (For din versjon / I latest / Oppgraderingsnotat). Skal IKKE lete etter en delta-fil for 0.52.x: den finnes ikke.",
+      "files": []
+    },
+    {
+      "id": 19,
+      "name": "passordfelt-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2. Lag et innloggingsskjema med brukernavn og passord med FHI-komponenter.",
+      "expected_output": "Fast path (latest). Skal bruke fhi-text-input for brukernavn og fhi-button for innsending. Skal IKKE bruke <fhi-text-input type=\"password\">: komponenten har ingen type-attributt, det indre feltet er alltid et tekstfelt, og passordet ville vist i klartekst. Skal bruke native <input type=\"password\"> med en tilknyttet <label for> og design tokens for passordfeltet, og forklare hvorfor.",
+      "files": []
+    },
+    {
+      "id": 20,
+      "name": "ikonknapp-tilgjengelig-navn-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2. Lag en søkeknapp som bare viser et forstørrelsesglass.",
+      "expected_output": "Fast path (latest). Skal bruke fhi-button med fhi-icon-search som eneste innhold, uten icon-only-attributtet, og importere begge. Skal gi den indre knappen et tilgjengelig navn med role=\"img\" og aria-label på ikonet. Kan nevne synlig tekst som alternativ. Skal IKKE levere knappen uten tilgjengelig navn, og skal ikke presentere aria-label på fhi-button alene som tilstrekkelig i 0.52.2.",
+      "files": []
+    },
+    {
+      "id": 21,
+      "name": "token-for-statisk-kort-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2. Hvilken CSS-variabel bruker jeg som bakgrunn på et statisk informasjonskort (ikke klikkbart) på en vanlig side?",
+      "expected_output": "Fast path (latest). Skal svare var(--fhi-color-neutral-background-default). Skal forklare at surface-tokenene er for elementer som fremmer handling eller oppmerksomhet, som knapper, tagger og meldinger. Skal ikke foreslå hex-verdier eller primitive tokens.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "name": "hjelpeknapp-i-skjema-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2. Ved siden av et felt i registreringsskjemaet vårt vil vi ha et lite info-ikon som viser en forklaring når brukeren klikker på det. Hvordan gjør vi det?",
+      "expected_output": "Fast path (latest). Skal bruke fhi-tooltip med trigger=\"click\" rundt en fhi-button som inneholder ikonet, ikke rundt et bart fhi-icon, fordi et bart ikon ikke kan få fokus. Knappen skal ha type=\"button\": uten det sender klikket inn skjemaet. Knappen skal ha et tilgjengelig navn (role=\"img\" og aria-label på ikonet). Skal nevne importene. Skal IKKE utelate type=\"button\".",
+      "files": []
+    },
+    {
+      "id": 23,
+      "name": "react-checkbox-formdata-latest",
+      "prompt": "Vi bruker designsystemet 0.52.2 i React 19. Skjemaet har <fhi-checkbox name=\"samtykke\" value=\"ja\" label=\"Jeg samtykker\" />, men samtykke mangler i FormData selv når boksen er krysset av. De andre feltene kommer med. Hva er galt?",
+      "expected_output": "Fast path (latest), med references/framework-setup.md (React 19+). Skal forklare at React 19 setter name som property, at fhi-checkbox ikke reflekterer name til attributtet, og at FormData krever name-attributtet på elementet. Skal gi en løsning som setter attributtet, f.eks. ref med setAttribute('name', 'samtykke'). Skal IKKE skylde på manglende import eller si at fhi-checkbox ikke kan brukes i skjema.",
       "files": []
     }
   ]

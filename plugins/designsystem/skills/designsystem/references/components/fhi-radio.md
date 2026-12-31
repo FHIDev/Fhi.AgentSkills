@@ -2,7 +2,7 @@
 
 Radioknapp. Grupper radioer ved å gi dem samme `name`-attributt. Form-assosiert.
 
-**Merk:** Det finnes ingen `fhi-radio-group`-komponent. Radioer med samme `name` håndterer automatisk gjensidig ekskludering og piltast-navigasjon.
+**Merk:** Det finnes ingen `fhi-radio-group`-komponent. Radioer med samme `name` håndterer automatisk gjensidig ekskludering og piltast-navigasjon. Sett `name` som HTML-attributt før radioene kobles til dokumentet: piltast-navigasjonen settes bare opp for radioer som har `name` ved tilkobling.
 
 ```typescript
 import '@folkehelseinstituttet/designsystem/fhi-radio';
@@ -34,6 +34,19 @@ Bytter brukeren valg med piltastene i en gruppe med felles `name`, sendes
 verken `change` eller `input`. `checked` og FormData oppdateres likevel. Kode
 som bare lytter på `change`, får da ikke med seg valget. Bekreftet med
 tastetrykk i Chromium i v0.47.1 og v0.52.2.
+
+`input` sendes før `checked` er oppdatert; les tilstanden i `change`. I
+`change`-lytteren kan `new FormData(form)` inneholde både forrige og nytt
+valg for gruppen, fordi den forrige radioen tømmer sin skjemaverdi først i
+neste oppdatering. Les `event.target.value`, eller vent på radioenes
+`updateComplete` før skjemaet leses. Bekreftet i Chrome i v0.52.2.
+
+**Deaktiverte alternativer:** Piltastene hopper ikke over en `disabled`
+radio. Fra radioen foran flytter piltasten valget til den deaktiverte:
+gruppen står da uten innsendt verdi, fokus blir stående, og neste piltast
+gjør det samme. Unngå `disabled` på enkeltalternativer i en gruppe med
+felles `name`, eller bruk native `<input type="radio">`. Bekreftet i Chrome
+i v0.52.2.
 
 ## Form reset
 

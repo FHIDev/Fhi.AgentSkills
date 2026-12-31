@@ -54,6 +54,14 @@ nyere versjoner — se [WEB-49361](https://youtrack.jetbrains.com/issue/WEB-4936
 
 - Komponentene er ikke fullt typesatt ennå. TypeScript-/JSX-kompilatorer
   typesjekker ikke attributter på `fhi-*`-elementer.
+- `.d.ts`-filene per `fhi-*`-entrypoint er tomme (`export {};`). Importer
+  komponentene som side-effect
+  (`import '@folkehelseinstituttet/designsystem/fhi-modal-dialog'`). En
+  navngitt import av klassen gir `TS2305` i TypeScript, selv om
+  JavaScript-filen eksporterer den. Typ elementreferanser selv, og ta høyde
+  for at elementet kan mangle:
+  `document.querySelector<HTMLElement & { show(): void; close(): void }>('fhi-modal-dialog')?.show()`.
+  Angular-wrapperne er TypeScript-kilde og har egne typer.
 - Andre IDE-er er ikke dokumentert eller verifisert her.
 
 ---
@@ -87,6 +95,31 @@ declare module "react" {
 ```
 
 Dette er en midlertidig løsning inntil komponentene er fullt typesatt.
+
+**Props som må være attributter.** React 19 setter en prop som property når
+elementet har en property med det navnet. Tre steder virker komponentene
+bare gjennom attributtet:
+
+| Komponent | Prop i JSX | Resultat | Gjør i stedet |
+|-----------|-----------|----------|---------------|
+| `fhi-checkbox` | `name` | Feltet mangler i FormData | `ref={el => { el?.setAttribute('name', 'terms'); }}` |
+| `fhi-flex` | `justify`, `align` | Ingen effekt | `style={{ justifyContent: 'center', alignItems: 'center' }}`, eller `setAttribute` i `ref` |
+| `fhi-grid` | `gap="small"`, `"medium"`, `"large"` | Standardavstand (`medium`) | `setAttribute('gap', 'small')` i `ref`, eller en lengde (`gap="1.5rem"` tilsvarer `large`) |
+
+`name` på de andre skjemakomponentene, og `gap` og `direction` på
+`fhi-flex`, reflekteres og virker som vanlige props. Bekreftet med React
+19.3.1 og v0.52.2, med komponentene importert før rendering.
+
+I TypeScript må parameteren i `ref` ha en type. Deklarasjonen over gir alle
+props typen `unknown`, så `el` uten type gir `TS7006` med `strict`:
+
+```tsx
+<fhi-checkbox
+  ref={(el: HTMLElement | null) => { el?.setAttribute('name', 'terms'); }}
+  value="accepted"
+  label="Jeg godtar vilkårene"
+/>
+```
 
 ---
 
@@ -262,6 +295,11 @@ export class EksempelComponent {
   `[column-span]="2"`, `[checked]="true"`, `[disabled]="true"`. De statiske
   formene `level="1"`, `checked` og `disabled` gir `TS2322`. Strengverdier kan
   stå som vanlige attributter (`size="small"`, `heading="Tittel"`).
+- `justify` og `align` på `fhi-flex`, navngitt `gap` på `fhi-grid` og `name`
+  på `fhi-checkbox` virker bare som attributter. Skriv dem som statiske
+  attributter (`justify="center"`) eller med `[attr.justify]`. Wrapperne
+  binder inputene som properties, så `[justify]="…"` alene gir ingen effekt.
+  Bekreftet med Angular 22.3 og v0.52.2.
 - Disse inputene er påkrevde i wrapperne og gir `NG8008` når de mangler:
 
   | Wrapper | Påkrevd | Merknad |
@@ -510,7 +548,7 @@ direktivene — komponentene fungerer direkte.
 
 ## Blazor
 
-Kopier designsystem-filene fra `node_modules` til `wwwroot` (f.eks. via MSBuild-target eller manuelt), og legg til CSS og script i `index.html` eller `_Host.cshtml`.
+Kopier designsystem-filene fra `node_modules` til `wwwroot` (f.eks. via MSBuild-target eller manuelt), og legg til CSS og script i appens hoved-HTML-fil: `App.razor`, `index.html` eller `_Host.cshtml`.
 
 **Font-fil (fra v0.40.2):** `theme/default.css` refererer fonten som egen fil
 (`url('../fonts/RobotoFlex.ttf')`) i stedet for å ha den innbakt. Kopier derfor også
@@ -534,5 +572,9 @@ Uten font-filen faller tekst tilbake til systemfont.
 <script type="module" src="designsystem/fhi-button.js"></script>
 <script type="module" src="designsystem/fhi-text-input.js"></script>
 ```
+
+Kopier hele pakkekatalogen også med alternativ B. Komponentfilene importerer
+delte filer og andre komponenter med relative stier, så filene må ligge samlet
+med samme struktur.
 
 **Merk:** Bruk `@onfocusin`/`@onfocusout` i stedet for `@onfocus`/`@onblur` for korrekt event-bubbling.

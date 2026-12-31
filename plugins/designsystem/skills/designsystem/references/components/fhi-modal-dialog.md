@@ -26,8 +26,8 @@ import '@folkehelseinstituttet/designsystem/fhi-modal-dialog';
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
 | `open` | `open` | `boolean` | `false` | Synlighet |
-| `heading` | `heading` | `string` | `undefined` | **Påkrevd.** Dialogtittel. |
-| `closeButtonLabel` | `close-button-label` | `string` | `undefined` | **Påkrevd.** Tilgjengelig label for X-knappen. |
+| `heading` | `heading` | `string` | `undefined` | **Påkrevd.** Dialogtittel. Rendres som `<h1>`; bruk `level="2"` og nedover for overskrifter i `body`. |
+| `closeButtonLabel` | `close-button-label` | `string` | `undefined` | **Påkrevd.** Tekst på lukkeknappen: vises foran X-ikonet og er knappens tilgjengelige navn. «Lukk» passer i de fleste tilfeller. |
 | `size` | `size` | `'small' \| 'medium'` | `'medium'` | Maks bredde: `small` = 28rem, `medium` = 40rem |
 
 Mangler en av de påkrevde ved første rendering, eller tømmes
@@ -74,11 +74,15 @@ I eldre versjoner kan dette forløpet etterlate `body.style.overflow='hidden'`.
 | `toggle` | Utløses ved åpning og lukking. `event.newState` er `'open'` eller `'closed'`. |
 | `close` | Utløses ved lukking |
 
-Begge sendes også én gang ved første rendering (`toggle` med `newState`
-`'closed'`). Hver åpning og lukking gir dessuten mer enn én hendelse: `toggle`
-to ganger ved `show()`, og både `toggle` og `close` to ganger ved `close()` og
-lukkeknappen og flere ganger ved Escape. Lyttere må tåle gjentatte kall.
-Bekreftet i v0.47.1 og v0.52.2.
+Begge sendes også én gang ved første rendering av en lukket dialog (`toggle`
+med `newState` `'closed'`). Åpning og lukking med metodene og fra brukeren
+gir mer enn én hendelse: `toggle` to ganger ved `show()`, og både `toggle`
+og `close` to ganger ved `close()` og lukkeknappen og flere ganger ved
+Escape. Lyttere må tåle gjentatte kall. Bekreftet i v0.47.1 og v0.52.2.
+
+En dialog som starter med `open`, sender bare `toggle` med `'open'` ved
+første rendering. Styres dialogen med `open`-propertyen, sendes hendelsene
+én gang per endring. Bekreftet i v0.52.2.
 
 ## Slots
 
@@ -100,10 +104,13 @@ Hold dialogens innhold avgrenset og formålet tydelig. Vurder om innholdet
 heller passer på hovedsiden eller en egen side. Unngå flere dialoger oppå
 hverandre; modal-dialogen avbryter arbeidet og krever brukerens oppmerksomhet.
 
+Ligger dialogen inne i et `<form>`, sender knapper uten `type` inn skjemaet.
+Sett `type="button"` på knapper som bare åpner eller lukker dialogen.
+
 ## Eksempler
 
 ```html
-<fhi-button id="open-btn">Åpne dialog</fhi-button>
+<fhi-button id="open-btn" type="button">Åpne dialog</fhi-button>
 
 <fhi-modal-dialog
   id="dialog"
@@ -117,7 +124,7 @@ hverandre; modal-dialogen avbryter arbeidet og krever brukerens oppmerksomhet.
 
   <div slot="footer">
     <fhi-button color="danger">Slett</fhi-button>
-    <fhi-button color="neutral" variant="outlined" id="cancel">Avbryt</fhi-button>
+    <fhi-button color="neutral" variant="outlined" id="cancel" type="button">Avbryt</fhi-button>
   </div>
 </fhi-modal-dialog>
 

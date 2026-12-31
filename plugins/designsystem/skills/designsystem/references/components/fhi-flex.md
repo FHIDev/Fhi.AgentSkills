@@ -11,10 +11,16 @@ import '@folkehelseinstituttet/designsystem/fhi-flex';
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
 | `direction` | `direction` | `'row' \| 'column'` | `'row'` | Hovedakse |
-| `gap` | `gap` | `'small' \| 'medium' \| 'large' \| number \| string` | `'medium'` | Avstand mellom elementer |
+| `gap` | `gap` | `'small' \| 'medium' \| 'large' \| number \| '{tall}px' \| '{tall}rem'` | `'medium'` | Avstand mellom elementer. `small`/`medium`/`large` gir `--fhi-spacing-100`/`-200`/`-300`. Tall tolkes som px, verdi med `px` eller `rem` brukes direkte |
 | `wrap` | `wrap` | `boolean` | `false` | Tillat linjebryting |
 | `justify` | `justify` | `'start' \| 'center' \| 'end'` | `'start'` | Justering langs hovedaksen |
 | `align` | `align` | `'stretch' \| 'start' \| 'center' \| 'end' \| 'baseline'` | `'stretch'` | Justering langs kryssaksen |
+
+`justify` og `align` virker bare som HTML-attributter: de reflekteres ikke, og
+komponentens CSS velger på attributtet. `flex.justify = 'center'` fra kode har
+ingen effekt; bruk `setAttribute`. Bekreftet i v0.52.2. For React, se
+[React 19+](../framework-setup.md#react-19); for Angular-wrapperne, se
+[Angular-wrappere](../framework-setup.md#angular-wrappere-fra-v0500).
 
 ### Nødvendige importer for eksemplene
 
