@@ -30,7 +30,7 @@ import '@folkehelseinstituttet/designsystem/fhi-select-item';
 
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
-| `label` | `label` | `string` | `''` | Label over feltet. Uten label: sett `aria-label` eller `aria-labelledby` på `fhi-select` (f.eks. i tabeller eller når select er del av en setning) |
+| `label` | `label` | `string` | `''` | Label over feltet, og førstevalget for tilgjengelig navn. Upstream-docs anbefaler `aria-label` eller `aria-labelledby` på `fhi-select` når synlig label utelates (f.eks. i tabeller eller når select er del av en setning), men i v0.52.2 når ikke attributtene det indre feltet; se [Tilgjengelig navn](../form-usage.md#tilgjengelig-navn) |
 | `name` | `name` | `string` | `''` | Form-nøkkel for FormData |
 | `value` | `value` | `string` | `''` | Valgt verdi. Ikke-tom verdi prioriteres foran barnas `selected` fra v0.43.2; se verdisemantikk og FormData-begrensning før v0.50.0 nedenfor |
 | `helpText` | `help-text` | `string \| undefined` | `undefined` | Hjelpetekst mellom label og felt |
@@ -105,6 +105,10 @@ Er select-verdien tom, kan endringen derimot velge et nytt alternativ.
   oppdaterer der ikke ElementInternals sin skjemaverdi. Kontroller verdien som
   faktisk sendes i disse versjonene. Begrensningen er bekreftet i v0.41.2,
   v0.42.2, v0.43.2, v0.43.5 og v0.47.1–v0.49.0.
+- **Programmatisk `value` uten tilsvarende alternativ:** Verdien kontrolleres
+  ikke mot alternativene. Finnes den ikke, viser feltet ingen valgt tekst, mens
+  FormData får verdien. Sett bare verdier som finnes blant alternativene, eller
+  legg til alternativet først. Bekreftet i Chrome i v0.52.2.
 - `letter-spacing` fra designet er ikke implementert ennå pga. manglende nettleserstøtte (fra docs).
 
 ## Eksempler
@@ -134,7 +138,7 @@ Er select-verdien tom, kan endringen derimot velge et nytt alternativ.
   <fhi-select-item value="se">Sverige</fhi-select-item>
 </fhi-select>
 
-<!-- Uten synlig label (f.eks. i tabell): bruk aria-label -->
+<!-- Uten synlig label (upstreams mønster). OBS: i v0.52.2 får ikke det indre feltet navnet; se Tilgjengelig navn i form-usage.md. Bruk label når det er mulig -->
 <fhi-select aria-label="Rader per side" name="pageSize">
   <fhi-select-item>10</fhi-select-item>
   <fhi-select-item>25</fhi-select-item>

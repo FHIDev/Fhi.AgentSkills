@@ -14,6 +14,16 @@ import '@folkehelseinstituttet/designsystem/fhi-data-table-row';
 import '@folkehelseinstituttet/designsystem/fhi-data-table-cell';
 ```
 
+## Innhold
+
+- [Viktig: ikke native HTML-tabell](#viktig-ikke-native-html-tabell)
+- [fhi-data-table](#fhi-data-table-1)
+- [fhi-data-table-row](#fhi-data-table-row)
+- [fhi-data-table-cell](#fhi-data-table-cell)
+- [Eksempler](#eksempler)
+
+---
+
 ## Viktig: ikke native HTML-tabell
 
 Komponentene bruker **ikke** native `<table>`/`<tr>`/`<td>`/`<th>`. De rendres med CSS
@@ -35,7 +45,7 @@ For tilgjengelighet: sett alltid `caption` på tabellen (gir både synlig bildet
 | Property | Attributt | Type | Default | Beskrivelse |
 |----------|-----------|------|---------|-------------|
 | `caption` | `caption` | `string` | — | Tabelltekst. Settes som synlig caption og som `aria-label` på tabellen |
-| `striped` | `striped` | `boolean` | `false` | Vekslende radfarger for bedre lesbarhet |
+| `striped` | `striped` | `boolean \| undefined` | `undefined` | Vekslende radfarger for bedre lesbarhet |
 
 Slot: `fhi-data-table-row`-elementer.
 
@@ -55,6 +65,18 @@ Slot: `fhi-data-table-cell`-elementer.
 | `columnSpan` | `column-span` | `number \| undefined` | `undefined` | Antall kolonner cellen fyller (fra v0.49.0). Verdi over 1 setter også `aria-colspan` |
 
 Slot: vilkårlig innhold (tekst, `fhi-tag`, `fhi-checkbox`, osv.).
+
+Innholdet i en celle justeres med `--fhi-data-table-cell-justify-content`
+(default `start`), for eksempel `end` for tallkolonner. `text-align` på
+cellen har ingen effekt, fordi innholdet ligger i en flex-container i
+shadow DOM (bekreftet i Chrome i v0.52.2). Upstreams Storybook-eksempel
+bruker variabelen, men den står ikke i manifestets `cssProperties` eller i
+MDX-en: verifisert atferd i publisert CSS, ikke en dokumentert stabil
+stylingkontrakt.
+
+```html
+<fhi-data-table-cell style="--fhi-data-table-cell-justify-content: end">392 106</fhi-data-table-cell>
+```
 
 ## Eksempler
 

@@ -62,6 +62,11 @@ npm ls @folkehelseinstituttet/designsystem
 
 > "Denne versjonen er utenfor støttevinduet. Anbefaler oppgradering til latest."
 
+Delta-filer utenfor vinduet vedlikeholdes ikke. «Latest» i en slik fil betyr
+versjonen i filens «Skrevet mot»-linje, ikke dagens latest. Bruk `FEATURES.md`
+og referansefilene for hva som gjelder i dagens latest, også når delta-filen
+sier at en begrensning finnes i latest.
+
 ---
 
 ## Versjon-matching

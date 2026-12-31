@@ -28,6 +28,10 @@ komponenten `console.error`, men viser fortsatt hjelpeteksten.
 | `change` | Utløses når tilstand endres |
 | `input` | Utløses når tilstand endres |
 
+`input` sendes før komponentens `checked` er oppdatert: i en `input`-lytter har
+`event.target.checked` den gamle tilstanden. Les tilstanden i `change`.
+Bekreftet i Chrome i v0.52.2.
+
 ## Form reset
 
 Fra v0.47.1 gjenoppretter reset avkrysningen fra `checked`-attributtet:
@@ -60,6 +64,21 @@ Det gjelder også motsatt vei: krysser brukeren av og koden deretter setter
 riktig FormData. Bekreftet i v0.47.1 og v0.52.2. `fhi-radio` oppdaterer
 FormData ved programmatisk `checked`.
 
+Dette gjelder endringer etter at elementet er koblet til dokumentet. En boks
+som får `checked` satt før den settes inn, får skjemaverdien satt ved
+tilkobling. Det gjelder `createElement` fulgt av `checked = true` og
+`append`, og første rendering i React. Verdien kommer bare med i FormData
+når elementet også har `name`-attributtet (se under); for React, se
+[React 19+](../framework-setup.md#react-19).
+
+Endres `value` mens boksen er avkrysset, beholder FormData den gamle
+verdien til brukeren krysser av på nytt eller skjemaet nullstilles.
+
+`name` må stå som HTML-attributt. `boks.name = 'x'` fra kode setter ikke
+attributtet, og feltet kommer da ikke med i FormData; bruk
+`setAttribute('name', 'x')`. De andre skjemakomponentene reflekterer
+`name`. Bekreftet i Chrome i v0.52.2.
+
 ## Eksempler
 
 ```html
@@ -71,6 +90,8 @@ FormData ved programmatisk `checked`.
 <fhi-checkbox label="Nyhetsbrev" name="newsletter" checked></fhi-checkbox>
 
 <fhi-checkbox label="Påkrevd felt" name="required" status="error"></fhi-checkbox>
+<!-- Checkbox har ingen message: vis forklaringen selv etter valget (fhi-body krever egen import) -->
+<fhi-body size="small" color="var(--fhi-color-danger-text-subtle)">Du må krysse av for å gå videre.</fhi-body>
 
 <script>
   document.querySelector('fhi-checkbox')

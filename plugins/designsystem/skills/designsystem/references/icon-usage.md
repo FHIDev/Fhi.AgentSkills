@@ -73,9 +73,9 @@ Ikoner inne i `fhi-button` dimensjoneres automatisk:
 ```html
 <fhi-button><fhi-icon-plus></fhi-icon-plus> Legg til</fhi-button>
 
-<!-- Kun ikon — knappen oppdager automatisk at den kun inneholder et ikon (siden v0.31.0) -->
+<!-- Kun ikon — knappen oppdager automatisk at den kun inneholder et ikon (siden v0.31.0). Gi ikonet role="img" og aria-label, se fhi-button -->
 <fhi-button variant="subtle" color="neutral">
-  <fhi-icon-search></fhi-icon-search>
+  <fhi-icon-search role="img" aria-label="Søk"></fhi-icon-search>
 </fhi-button>
 ```
 

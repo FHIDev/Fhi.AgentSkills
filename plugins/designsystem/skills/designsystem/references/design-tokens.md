@@ -78,13 +78,13 @@ Stopp-skala: `010`, `050`, `100`, `150`, `200`–`900` (i trinn på 100). Lavere
 | `warning` | Advarsel |
 | `danger` | Fare/feil |
 
-### Bruksområder (fra lys til mørk)
+### Bruksområder
 
 | Bruk | Typisk bruk | Eksempel |
 |------|-------------|----------|
-| `background-default` | Sidebakgrunn, lysest | `--fhi-color-neutral-background-default` |
+| `background-default` | Sidebakgrunn og store flater, lysest. Også mindre statiske flater som kort og tekstfelt | `--fhi-color-neutral-background-default` |
 | `background-subtle` | Lett tonet bakgrunn | `--fhi-color-neutral-background-subtle` |
-| `surface-default` | Flater (kort, felt) | `--fhi-color-neutral-surface-default` |
+| `surface-default` | Elementer oppå bakgrunnen som fremmer handling eller oppmerksomhet (knapper, tagger, meldinger) | `--fhi-color-neutral-surface-default` |
 | `surface-hover` | Flater ved hover | `--fhi-color-neutral-surface-hover` |
 | `surface-active` | Flater ved aktiv/trykk | `--fhi-color-neutral-surface-active` |
 | `border-subtle` | Svak border | `--fhi-color-neutral-border-subtle` |
@@ -133,8 +133,8 @@ som kantfarge.
   background-color: var(--fhi-color-danger-background-default);   /* Feilfelt */
 
   /* Borders */
-  border: 1px solid var(--fhi-color-neutral-border-default);      /* Standard border */
-  border: 1px solid var(--fhi-color-danger-border-default);       /* Feilborder */
+  border: var(--fhi-dimension-border-width) solid var(--fhi-color-neutral-border-default);  /* Standard border */
+  border: var(--fhi-dimension-border-width) solid var(--fhi-color-danger-border-default);   /* Feilborder */
 }
 
 /* Interaktive elementer */
@@ -157,7 +157,7 @@ som kantfarge.
 
 Fonten Roboto Flex lastes automatisk med `theme/default.css`.
 
-Upstreams typografiveiledning anbefaler denne fonten for interne FHI-løsninger.
+Upstreams typografiveiledning sier at fonten kun er ment for interne løsninger hos FHI.
 Ved allment åpne løsninger: konsulter [FHIs visuelle profil for fonter](https://www.fhi.no/om/fhi/visuell-profil/innhold/fonter/).
 Dette er et bruksråd fra designsystemets dokumentasjon, ikke en påstand om fontlisensen.
 
@@ -217,8 +217,15 @@ Mønster: `--fhi-typography-{kategori}-{størrelse}-{egenskap}`
 
 ### Eksempel: bruk typografi-tokens i egen CSS
 
+Typografi-tokenene setter ikke fontfamilie. Tekst utenfor komponentene får
+bare Roboto Flex når `font-family: var(--fhi-font-family-default)` er satt på
+elementet eller arves fra en forelder. Komponentene setter i tillegg
+`-webkit-font-smoothing: antialiased`.
+
 ```css
 .my-label {
+  font-family: var(--fhi-font-family-default);
+  -webkit-font-smoothing: antialiased;
   font-size: var(--fhi-typography-label-medium-font-size);
   font-weight: var(--fhi-typography-label-medium-font-weight);
   line-height: var(--fhi-typography-label-medium-line-height);
@@ -226,9 +233,12 @@ Mønster: `--fhi-typography-{kategori}-{størrelse}-{egenskap}`
 }
 
 .my-heading {
+  font-family: var(--fhi-font-family-default);
+  -webkit-font-smoothing: antialiased;
   font-size: var(--fhi-typography-headline-large-font-size);
   font-weight: var(--fhi-typography-headline-large-font-weight);
   line-height: var(--fhi-typography-headline-large-line-height);
+  letter-spacing: var(--fhi-typography-headline-large-letter-spacing);
 }
 ```
 
